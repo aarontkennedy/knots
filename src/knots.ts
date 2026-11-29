@@ -215,13 +215,14 @@ export const KNOTS: Knot[] = [
           [58, 38], [56, 48], [57, 64], [62, 76], [84, 82],
         ],
         behind: [[3.1, 5.6]],
-        // Each tuck is under from the top of its loop to past the rope it tucks under.
-        under: [[11.8, 14.5], [19.8, 23.1]],
+        // Each hitch goes behind the line from the top of its loop, then comes out over the rope
+        // below: the crossings alternate, so the hitch holds.
+        under: [[11.8, 13.3], [19.8, 21.5]],
       },
     ],
     steps: [
       { at: 8, text: 'Take the end around the post.' },
-      { at: 15, text: 'Bring it over the rope, around behind, and tuck it under itself: one half hitch.' },
+      { at: 15, text: 'Bring it over the rope, around behind, and back out over itself: one half hitch.' },
       { at: 24, text: 'Make a second half hitch the same way.' },
     ],
     tight: { at: [22, 50], scale: [0.6, 0.8], keep: [[0, 3, 4, 5, 6, 7, 24]] },
@@ -316,14 +317,16 @@ export const KNOTS: Knot[] = [
           [74, 52], [86, 46], [86, 30], [80, 28], [78, 40], [80, 56], [80, 72],
         ],
         behind: [[3.1, 5.6]],
-        under: [[12.4, 13.4], [16.4, 17.4], [23.4, 24.4], [24.6, 25.4]],
+        // The last wrap goes behind the line from the top of its loop, then out over the rope below,
+        // so its crossings alternate and it holds.
+        under: [[12.4, 13.4], [16.4, 17.4], [22.6, 24.3]],
       },
     ],
     steps: [
       { at: 9, text: 'Take the end around the stake.' },
       { at: 18.5, text: 'Wrap it twice around the line, inside the loop, working toward the stake.' },
       { at: 21, text: 'Cross back over the wraps.' },
-      { at: 26, text: 'Wrap once more outside the loop and tuck the end under itself.' },
+      { at: 26, text: 'Wrap once more outside the loop and bring the end back out over itself.' },
     ],
     tight: { at: [62, 42], scale: [0.7, 0.8], keep: [[0, 1, 2, 3, 4, 5, 6, 7, 8, 26]] },
     tightText: 'Slide the knot along the line to tighten it. It holds where you leave it.',
@@ -402,16 +405,18 @@ export const KNOTS: Knot[] = [
       {
         points: [
           [98, 40], [70, 40], [40, 40], [22, 40], [14, 40], [5, 43], [9, 48], [16, 49], [24, 51], [16, 54],
-          [5, 56], [10, 60], [22, 62], [36, 62], [48, 58], [46, 40], [40, 32], [33, 36], [32, 44], [36, 62],
-          [44, 68], [60, 68], [70, 62], [68, 40], [62, 32], [55, 36], [54, 44], [58, 64], [66, 74], [82, 78],
+          [5, 56], [10, 60], [22, 62], [36, 62], [50, 58], [47, 40], [41, 32], [34, 34], [31, 44], [31, 66],
+          [38, 72], [58, 71], [71, 62], [71, 40], [65, 32], [58, 34], [56, 44], [57, 66], [62, 78], [84, 84],
         ],
         behind: [[3.1, 5.6], [8.1, 10.6]],
-        under: [[17.2, 18], [18.6, 19.4], [25.2, 26.2], [26.6, 27.4]],
+        // As in two half hitches: behind the line from the top of each loop, then out over the
+        // rope below, so the crossings alternate and the hitch holds.
+        under: [[16.8, 18.4], [24.8, 26.5]],
       },
     ],
     steps: [
       { at: 12, text: 'Take the end around the post twice: a round turn.' },
-      { at: 20, text: 'Bring it over the line, around behind, and tuck it under itself: one half hitch.' },
+      { at: 20, text: 'Bring it over the line, around behind, and back out over itself: one half hitch.' },
       { at: 29, text: 'Make a second half hitch the same way.' },
     ],
     tight: { at: [22, 50], scale: [0.6, 0.8], keep: [[0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 29]] },
@@ -435,7 +440,9 @@ export const KNOTS: Knot[] = [
           [55, 26], [54, 38], [58, 60], [66, 74], [82, 80],
         ],
         behind: [[3.1, 5.6], [8.1, 10.6]],
-        under: [[17.45, 18.05], [20.2, 22.1], [30.1, 30.7], [32.1, 32.75]],
+        // The last half hitch goes behind the line from the top of its loop, then out over the rope
+        // below, so its crossings alternate and it holds.
+        under: [[17.45, 18.05], [20.2, 22.1], [29.6, 31.4]],
       },
     ],
     steps: [

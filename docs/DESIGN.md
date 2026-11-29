@@ -25,7 +25,9 @@ passing over another shows a gap either side.
 - **Checking a knot.** Which piece goes over at each crossing is what makes a knot that knot
   and not another. `crossings()` lists them; `dev.html` marks them; `src/knots.test.ts` pins
   each knot's over-and-under pattern so a change to the points can't quietly break one. A
-  figure-eight, for example, must alternate over, under all the way along.
+  figure-eight, for example, must alternate over, under all the way along, and so must a half
+  hitch: over the line, behind it, then out over the rope below (tucked under that instead, the
+  end just pulls out).
 
 ## In use
 

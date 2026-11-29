@@ -88,10 +88,11 @@ describe('crossings', () => {
     expect(pattern(knot('bowline'))).toBe('OUUOOUOUUOUOOU');
   });
 
-  it('the hitches tuck their ends under', () => {
+  it('the half hitches alternate: over the line, behind it, and back out over the rope below', () => {
     expect(pattern(knot('clove'))).toBe('OU');
-    expect(pattern(knot('halfhitches'))).toBe('UOUOOOUUOOUU');
-    expect(pattern(knot('tautline'))).toBe('UOUOUOUOUOUOOOUU');
+    // Tucked under the rope below instead, the end would just pull out.
+    expect(pattern(knot('halfhitches'))).toBe('UOUOUOUOUOUO');
+    expect(pattern(knot('tautline'))).toBe('UOUOUOUOUOUOUOUO');
     expect(pattern(knot('trucker'))).toBe('OUOUOUOUUOOUUO');
     expect(pattern(knot('cleat'))).toBe('UUUUUUOOOOOOUO');
   });
@@ -100,7 +101,7 @@ describe('crossings', () => {
     // The same hitches as two half hitches: the round turn only crosses the post.
     expect(pattern(knot('roundturn'))).toBe(pattern(knot('halfhitches')));
     // Around the line, then under both turns (but over the piece behind the ring), then a half hitch.
-    expect(pattern(knot('anchor'))).toBe('UOUOOUOOUUOUOOUU');
+    expect(pattern(knot('anchor'))).toBe('UOUOOUOOUUOUUOUO');
     // Around the line, then twists that go over then under their own rope.
     expect(pattern(knot('timber'))).toBe('UOUOUOUOOUUOUOUO');
     // Both turns pass inside the line; the end crosses back over and tucks under that crossing.
