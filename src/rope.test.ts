@@ -34,6 +34,17 @@ describe('ropeSvg', () => {
     expect(svg.indexOf('rope-edge')).toBeLessThan(svg.indexOf('rope-core'));
   });
 
+  it('rounds the free ends, but starts a piece drawn over its neighbor flat at the join', () => {
+    expect(count(ropeSvg([LINE]), 'rope-cap')).toBe(1); // the start; the end has its tip
+    expect(count(ropeSvg([{ ...LINE, plainEnd: true }]), 'rope-cap')).toBe(2);
+    // The piece after the under part (to x 50) is drawn later: its edge starts at its own first
+    // sample, not a sample back over the under part.
+    const svg = ropeSvg([{ ...LINE, under: [[0, 1]] }]);
+    const starts = [...svg.matchAll(/class="rope-edge" d="M([\d.]+) /g)].map((m) => Number(m[1]));
+    expect(starts).not.toContain(50);
+    expect(starts.some((x) => x > 50 && x < 55)).toBe(true);
+  });
+
   it('uses the rope’s own thickness and color when it has them', () => {
     const svg = ropeSvg([{ ...LINE, width: 6, color: 'b' }], { width: 3 });
     expect(svg).toContain('stroke-width="6"');

@@ -289,12 +289,21 @@ body {
 .rope-core {
   fill: none;
   stroke: var(--rope);
-  stroke-linecap: round;
+  /* Flat, like the edge: a rounded end would cover the edge of a strand it passes under. */
+  stroke-linecap: butt;
   stroke-linejoin: round;
 }
 
 .rope-core.b {
   stroke: var(--rope-b);
+}
+
+.rope-cap {
+  fill: var(--rope);
+}
+
+.rope-cap.b {
+  fill: var(--rope-b);
 }
 
 .rope-tip {
