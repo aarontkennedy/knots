@@ -3,8 +3,8 @@
 // scaled down (and turned if need be) into the scene, and rope leads from it to whatever it
 // holds. Scenes are flat drawings in a 100 by 100 space, like the knots.
 import type { Knot } from './knots';
-import { propSvg } from './draw';
-import { between, ropeSvg, tighten, type Point, type Rope } from './rope';
+import { moves, propSvg, shapeAt } from './draw';
+import { ropeSvg, type Point, type Rope } from './rope';
 
 /** One end of a knot's rope, where rope from the scene joins it. */
 interface Attach {
@@ -372,8 +372,8 @@ export function leadRopes(knot: Knot, scene: Scene, ropes: readonly Rope[], map:
 }
 
 /** The scene with the knot laid to `progress`, pulled `tight`, then moved `slide` (each 0 to 1). */
-export function sceneSvg(knot: Knot, scene: Scene, progress: number, tight = 0, slide = 0): string {
-  let ropes: Rope[] = tight > 0 ? between(knot.ropes, tighten(knot.ropes, knot.tight), tight) : [...knot.ropes];
+export function sceneSvg(knot: Knot, scene: Scene, progress: number, tight = 0, slide = 0, moved = tight > 0 ? moves(knot) : 0): string {
+  let ropes: Rope[] = shapeAt(knot, moved, tight);
   if (scene.oneColor) ropes = ropes.map((r) => ({ ...r, color: 'a' }));
   // Where the scene's rope carries on from a knot rope's last point, that's no working end.
   const joinedAtEnd = new Set(scene.leads.flatMap((l) => [l.from, l.to]).filter((a) => a?.end === 'end').map((a) => a!.rope ?? 0));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KNOTS } from './knots';
-import { knotSvg, propSvg, stepEnds } from './draw';
+import { knotSvg, propSvg, shapeAt, stepEnds } from './draw';
 
 describe('propSvg', () => {
   it('draws a hook with its eye, outlined so rope behind it shows', () => {
@@ -34,6 +34,18 @@ describe('knotSvg', () => {
     expect(tight).not.toContain('NaN');
     const looks = { hook: /class="hook"/, ring: /class="ring"/, rope: /M-?\d+ \d+H/ } as Record<string, RegExp>;
     if (k.prop) expect(tight).toMatch(looks[k.prop.kind] ?? /class="prop"/);
+  });
+
+  it('moves the rope part-way, then all the way, for a step that moves it', () => {
+    const k = KNOTS.find((x) => x.id === 'palomar')!;
+    const pose = k.steps.find((s) => s.pose)!.pose![0];
+    const last = k.ropes[0].points.length - 1;
+    expect(shapeAt(k, 0)[0].points[last]).toEqual(k.ropes[0].points[last]);
+    expect(shapeAt(k, 1)[0].points[last]).toEqual(pose[last]);
+    const [x] = shapeAt(k, 0.5)[0].points[last];
+    expect(x).toBeCloseTo((k.ropes[0].points[last][0] + pose[last][0]) / 2);
+    // Pulled tight, it's moved first, unless told otherwise.
+    expect(knotSvg(k, 1, 1)).toBe(knotSvg(k, 1, 1, '', 1));
   });
 
   it('is hidden from screen readers (the caption says what it shows)', () => {

@@ -15,7 +15,9 @@ passing over another shows a gap either side.
   and `behind` for rope hidden by the post, rail or cleat.
 - **Steps.** Each step names the point the rope has reached by its end. The animation lays
   the rope at a steady speed, then the last step pulls the knot tight (its points squeezed
-  toward the middle, the ends left long).
+  toward the middle, the ends left long). A step can instead move the rope already laid to
+  new points (the Palomar's loop, laid hanging beside the hook, then passed over it), so a
+  piece is never laid along a path that threads it through something.
 - **Two ropes** (square knot, sheet bend) are drawn one after the other in two colors; a rope
   can have its own thickness. **Doubled rope** (figure-eight loop) is drawn as two strands
   with a fold leading, opening into the loop at the end.

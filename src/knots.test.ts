@@ -48,7 +48,9 @@ describe('the knots', () => {
     expect(k.remember.length).toBeGreaterThan(20);
     expect(k.tightText).toBeTruthy();
     const ends = stepEnds(k);
-    expect(ends.every((e, i) => e > (ends[i - 1] ?? 0))).toBe(true);
+    // Each step lays more rope, except one that moves the rope already laid.
+    expect(ends.every((e, i) => (k.steps[i].pose ? e === ends[i - 1] : e > (ends[i - 1] ?? 0)))).toBe(true);
+    for (const s of k.steps.filter((s) => s.pose)) expect(s.pose!.map((p) => p.length)).toEqual(k.ropes.map((r) => r.points.length));
     expect(ends.at(-1)).toBeCloseTo(1, 5);
   });
 

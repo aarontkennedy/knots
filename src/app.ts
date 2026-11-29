@@ -213,7 +213,8 @@ class KnotPage {
     this.t = t;
     const f = frameAt(this.segments, t);
     this.q('[data-art]').innerHTML =
-      this.view === 'scene' ? sceneSvg(this.knot, SCENES[this.knot.id], f.progress, f.tight, f.slide) : knotSvg(this.knot, f.progress, f.tight);
+      this.view === 'scene' ? sceneSvg(this.knot, SCENES[this.knot.id], f.progress, f.tight, f.slide, f.moved)
+        : knotSvg(this.knot, f.progress, f.tight, '', f.moved);
     if (f.step !== this.step || !this.q('[data-caption]').textContent) this.setStep(f.step);
   }
 

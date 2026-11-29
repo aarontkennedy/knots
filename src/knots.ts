@@ -7,6 +7,11 @@ export interface Step {
   rope?: number;
   at: number;
   text: string;
+  /**
+   * Instead of laying more rope, this step moves the rope already laid to these points (per
+   * rope, the same number of points), such as a loop passed over a hook.
+   */
+  pose?: readonly (readonly Point[])[];
 }
 
 /** What the knot is tied to, drawn between the rope behind it and the rope in front. */
@@ -120,6 +125,12 @@ const SNELL_BEHIND: [number, number][] = [
   ...Array.from({ length: SNELL_TURNS - 1 }, (_, i): [number, number] => [8 + 2 * i + 0.05, 9 + 2 * i - 0.05]),
   [6 + 2 * SNELL_TURNS + 0.05, 7 + 2 * SNELL_TURNS + 0.6] as [number, number],
 ].map(flip);
+
+/** The Palomar up to its overhand: doubled line through the eye, and the loop tied around it. */
+const PALOMAR: Point[] = [
+  [44, 2], [44, 20], [45, 38], [47, 52], [49.5, 58], [51, 69], [56, 74], [62, 68], [61, 56], [58, 44],
+  [54, 32], [48, 26], [40, 23], [34, 28], [36, 36], [52, 42], [64, 46],
+];
 
 export const KNOTS: Knot[] = [
   {
@@ -606,23 +617,20 @@ export const KNOTS: Knot[] = [
     prop: { kind: 'hook', x: 50, y: 62, w: 4.5, h: 26 },
     ropes: [
       {
-        points: [
-          [44, 2], [44, 20], [45, 38], [47, 52], [49.5, 58], [51, 69], [56, 74], [62, 68], [61, 56], [58, 44],
-          [54, 32], [48, 26], [40, 23], [34, 28], [36, 36], [52, 42], [64, 46], [70, 56], [70, 66], [62, 74],
-          [52, 77], [42, 78],
-        ],
+        // The overhand done, the loop hangs open to the right of the hook.
+        points: [...PALOMAR, [72, 57], [75, 67], [77, 76], [78, 84], [78, 92]],
         behind: [[4.6, 5.4], [18.5, 20.5]],
         under: [[11, 12], [15.1, 16]],
-        // The hook goes through the loop at the end, which comes across it: the upper side
-        // passes in front of the shank, the lower one behind the shank and the point. The fold
-        // joining them is in the open, left of the hook.
+        // Passed over the hook, the loop comes across it: the upper side in front of the shank,
+        // the lower one behind the shank and the point. The fold joining them is in the open,
+        // left of the hook. (Hanging beside it, the loop is clear of the hook.)
         double: { gap: 3.6, eye: 19, eyeGap: 10, a: { behind: [[4.6, 5.4]], under: [[11, 12], [15.1, 16]] } },
       },
     ],
     steps: [
       { at: 6, text: 'Double the line and push the loop through the eye.' },
-      { at: 16, text: 'Tie a loose overhand knot with the loop around the doubled line.' },
-      { at: 21, text: 'Pass the loop over the hook, so the hook goes through it.' },
+      { at: 21, text: 'Tie a loose overhand knot with the loop around the doubled line. Let the loop hang.' },
+      { at: 21, text: 'Pass the loop over the hook, so the hook goes through it.', pose: [[...PALOMAR, [70, 56], [70, 66], [62, 74], [52, 77], [42, 78]]] },
     ],
     tight: { at: [50, 60], scale: [0.6, 0.55], keep: [[0, 4, 5, 19, 20, 21]] },
     tightText: 'Wet it and pull both ends so the loop snugs up around the eye. Trim the end.',

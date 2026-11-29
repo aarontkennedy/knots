@@ -1,6 +1,6 @@
 // A knot's picture: its rope part-way laid, or part-way pulled tight, on whatever it's tied to.
 import type { Knot, Prop } from './knots';
-import { between, ropeSvg, tighten, progressAt } from './rope';
+import { between, ropeSvg, tighten, progressAt, type Rope } from './rope';
 
 /** The post, rail or cleat, flat-shaded. */
 export function propSvg(p: Prop): string {
@@ -33,17 +33,38 @@ export function propSvg(p: Prop): string {
   );
 }
 
+/** How many steps move the rope (instead of laying more). */
+export const moves = (knot: Knot) => knot.steps.filter((s) => s.pose).length;
+
+/**
+ * The ropes after `moved` of the steps that move them (fractions part-way), then pulled
+ * `tight` (0 to 1).
+ */
+export function shapeAt(knot: Knot, moved: number, tight = 0): Rope[] {
+  const shapes: Rope[][] = [knot.ropes];
+  for (const s of knot.steps) {
+    if (!s.pose) continue;
+    const last = shapes[shapes.length - 1];
+    shapes.push(last.map((r, i) => (s.pose![i] ? { ...r, points: s.pose![i] } : r)));
+  }
+  const n = shapes.length - 1;
+  const m = Math.max(0, Math.min(n, moved));
+  const k = Math.min(Math.floor(m), Math.max(0, n - 1));
+  const ropes = n ? between(shapes[k], shapes[k + 1], m - k) : knot.ropes;
+  return tight > 0 ? between(ropes, tighten(ropes, knot.tight), tight) : ropes;
+}
+
 /** Where each step ends, as a share of the whole rope (0 to 1). */
 export function stepEnds(knot: Knot): number[] {
   return knot.steps.map((s) => progressAt(knot.ropes, s.rope ?? 0, s.at));
 }
 
 /**
- * The knot's SVG: rope laid to `progress` (0 to 1), then pulled `tight` (0 to 1) once
- * fully laid.
+ * The knot's SVG: rope laid to `progress` (0 to 1), moved by `moved` of the steps that move it
+ * (by default, all of them once it's pulled tight), then pulled `tight` (0 to 1) once fully laid.
  */
-export function knotSvg(knot: Knot, progress: number, tight = 0, extra = ''): string {
-  const ropes = tight > 0 ? between(knot.ropes, tighten(knot.ropes, knot.tight), tight) : knot.ropes;
+export function knotSvg(knot: Knot, progress: number, tight = 0, extra = '', moved = tight > 0 ? moves(knot) : 0): string {
+  const ropes = shapeAt(knot, moved, tight);
   const body = ropeSvg(ropes, { progress: tight > 0 ? 1 : progress, width: knot.width ?? 4, prop: knot.prop ? propSvg(knot.prop) : '' });
   return `<svg class="knot-art" viewBox="0 0 100 100" aria-hidden="true">${body}${extra}</svg>`;
 }
