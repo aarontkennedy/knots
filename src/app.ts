@@ -1,30 +1,31 @@
-// The app: a list of knots, and a page for each that shows how to tie it (step by step,
-// played straight through, or played zoomed out where it's used: the choice is remembered),
-// what it's for and how to remember it.
+// The app: a list of knots, and a page for each that shows how to tie it (the knot alone, or
+// zoomed out where it's used: the choice is remembered; stepped through or played straight
+// through), what it's for and how to remember it.
 import { KNOTS, TASKS, type Knot, type Task } from './knots';
 import { knotSvg } from './draw';
 import { SCENES, sceneSvg } from './scenes';
 import { frameAt, run, timeline, type Segment } from './player';
 import { mountAbout } from './about';
-import { BACK_ICON, GEAR_ICON, INFO_ICON, SHARE_ICON } from './icons';
+import { BACK_ICON, GEAR_ICON, INFO_ICON, NEXT_ICON, PAUSE_ICON, PLAY_ICON, PREV_ICON, REPLAY_ICON, SHARE_ICON } from './icons';
 import { openShareSheet, shareLinks } from './share';
 import { getAppearance, setAppearance, type Appearance } from './theme';
 
-export type Mode = 'step' | 'play' | 'scene';
-const MODE_KEY = 'knots:mode';
+/** What the knot page shows: the knot alone, or the knot where it's used. */
+export type View = 'knot' | 'scene';
+const VIEW_KEY = 'knots:mode';
 
-export function getMode(): Mode {
+export function getView(): View {
   try {
-    const saved = localStorage.getItem(MODE_KEY);
-    return saved === 'play' || saved === 'scene' ? saved : 'step';
+    // Older versions also saved 'step' and 'play', which are the knot alone.
+    return localStorage.getItem(VIEW_KEY) === 'scene' ? 'scene' : 'knot';
   } catch {
-    return 'step';
+    return 'knot';
   }
 }
 
-function setMode(mode: Mode): void {
+function setView(view: View): void {
   try {
-    localStorage.setItem(MODE_KEY, mode);
+    localStorage.setItem(VIEW_KEY, view);
   } catch {
     // Private browsing: the choice lasts until the page closes.
   }
@@ -128,22 +129,23 @@ function showSettings(root: HTMLElement): void {
   );
 }
 
-function knotHtml(k: Knot, mode: Mode): string {
+function knotHtml(k: Knot, view: View): string {
   return `<header class="topbar"><a class="back" href="#/">${CHEVRON}<span>All knots</span></a></header>
 <main class="page knot">
   <h1>${esc(k.name)}</h1>
   <p class="summary">${esc(k.summary)}</p>
   <div class="art" data-art></div>
-  <div class="mode" role="group" aria-label="How to show it">
-    <button type="button" data-mode="step" aria-pressed="${mode === 'step'}">Step by step</button>
-    <button type="button" data-mode="play" aria-pressed="${mode === 'play'}">Play through</button>
-    <button type="button" data-mode="scene" aria-pressed="${mode === 'scene'}">In use</button>
+  <div class="mode" role="group" aria-label="What to show">
+    <button type="button" data-view="knot" aria-pressed="${view === 'knot'}">Knot</button>
+    <button type="button" data-view="scene" aria-pressed="${view === 'scene'}">In use</button>
   </div>
   <div class="controls">
-    <button type="button" data-back>Back</button>
-    <button type="button" data-middle></button>
-    <button type="button" data-next>Next</button>
+    <button type="button" data-back aria-label="Back">${PREV_ICON}</button>
+    <button type="button" data-again aria-label="Show this step again">${REPLAY_ICON}</button>
+    <button type="button" data-play></button>
+    <button type="button" data-next class="primary" aria-label="Next">${NEXT_ICON}</button>
   </div>
+  <p class="scene-caption" data-scene></p>
   <p class="step-count" data-count></p>
   <p class="caption" data-caption aria-live="polite"></p>
   <section><h2>What it’s for</h2><ul class="uses">${k.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></section>
@@ -151,7 +153,10 @@ function knotHtml(k: Knot, mode: Mode): string {
 </main>`;
 }
 
-/** A knot's page: draws frames of its timeline and handles the controls. */
+/**
+ * A knot's page: draws frames of its timeline and handles the controls. Back, Again and Next
+ * animate one step and stop; Play runs on from there to the end, and Pause stops it.
+ */
 class KnotPage {
   private segments: Segment[];
   private total: number;
@@ -164,39 +169,28 @@ class KnotPage {
   constructor(
     private readonly root: HTMLElement,
     private readonly knot: Knot,
-    private mode: Mode,
+    private view: View,
   ) {
     ({ segments: this.segments, total: this.total } = this.timeline());
-    root.innerHTML = knotHtml(knot, mode);
-    this.q('[data-next]').addEventListener('click', () => this.go(this.step + 1));
-    this.q('[data-back]').addEventListener('click', () => this.go(this.step - 1));
-    this.q('[data-middle]').addEventListener('click', () => this.middle());
-    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => this.setMode(b.dataset.mode as Mode)));
-    this.setButtons();
-    if (mode === 'step') this.showStep(0);
-    else this.play(0);
+    root.innerHTML = knotHtml(knot, view);
+    this.q('[data-back]').addEventListener('click', () => this.showStep(this.step - 1));
+    this.q('[data-again]').addEventListener('click', () => this.showStep(this.step));
+    this.q('[data-next]').addEventListener('click', () => this.showStep(this.step + 1));
+    this.q('[data-play]').addEventListener('click', () => (this.playing ? this.pause() : this.play(this.t >= this.total ? 0 : this.t)));
+    root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => this.setView(b.dataset.view as View)));
+    this.setScene();
+    this.showStep(0);
   }
 
-  /**
-   * One row of buttons for every mode: Back and Next move a step (playing on from there when
-   * playing through), and the middle one shows the step again or plays and pauses.
-   */
-  private setButtons(): void {
-    const step = this.mode === 'step';
-    this.q('[data-next]').classList.toggle('primary', step);
-    this.q('[data-middle]').classList.toggle('primary', !step);
-    this.q('[data-middle]').textContent = step ? 'Again' : this.playing ? 'Pause' : this.t >= this.total ? 'Play again' : 'Play';
+  /** The play button: Pause while playing, Play (or Play again at the end) when stopped. */
+  private setPlayButton(): void {
+    const b = this.q('[data-play]');
+    b.innerHTML = this.playing ? PAUSE_ICON : PLAY_ICON;
+    b.setAttribute('aria-label', this.playing ? 'Pause' : this.t >= this.total ? 'Play again' : 'Play');
   }
 
-  private go(step: number): void {
-    if (this.mode === 'step') this.showStep(step);
-    else this.play(this.segments[Math.max(0, Math.min(this.steps - 1, step))].start);
-  }
-
-  private middle(): void {
-    if (this.mode === 'step') this.showStep(this.step);
-    else if (this.playing) this.pause();
-    else this.play(this.t >= this.total ? 0 : this.t);
+  private setScene(): void {
+    this.q('[data-scene]').textContent = this.view === 'scene' ? `In use: ${SCENES[this.knot.id].caption}` : '';
   }
 
   /** The steps, and pulling tight. */
@@ -204,9 +198,9 @@ class KnotPage {
     return this.knot.steps.length + 1;
   }
 
-  /** The timeline for the current mode: "in use" may end with the knot at work. */
+  /** The timeline for the current view: "in use" may end with the knot at work. */
   private timeline() {
-    return timeline(this.knot, this.mode === 'scene' && !!SCENES[this.knot.id].slide);
+    return timeline(this.knot, this.view === 'scene' && !!SCENES[this.knot.id].slide);
   }
 
   private caption(step: number): string {
@@ -217,59 +211,54 @@ class KnotPage {
     this.t = t;
     const f = frameAt(this.segments, t);
     this.q('[data-art]').innerHTML =
-      this.mode === 'scene' ? sceneSvg(this.knot, SCENES[this.knot.id], f.progress, f.tight, f.slide) : knotSvg(this.knot, f.progress, f.tight);
+      this.view === 'scene' ? sceneSvg(this.knot, SCENES[this.knot.id], f.progress, f.tight, f.slide) : knotSvg(this.knot, f.progress, f.tight);
     if (f.step !== this.step || !this.q('[data-caption]').textContent) this.setStep(f.step);
   }
 
   private setStep(step: number): void {
     this.step = step;
-    this.q('[data-count]').textContent =
-      this.mode === 'scene'
-        ? `In use: ${SCENES[this.knot.id].caption}`
-        : step === this.steps - 1
-          ? `Step ${step + 1} of ${this.steps}: pull tight`
-          : `Step ${step + 1} of ${this.steps}`;
+    this.q('[data-count]').textContent = step === this.steps - 1 ? `Step ${step + 1} of ${this.steps}: pull tight` : `Step ${step + 1} of ${this.steps}`;
     this.q('[data-caption]').textContent = this.caption(step);
     this.q<HTMLButtonElement>('[data-back]').disabled = step === 0;
     this.q<HTMLButtonElement>('[data-next]').disabled = step === this.steps - 1;
   }
 
-  /** Step by step: animate one step's stretch of the timeline. */
+  /** Animates one step (on the last step in use, with the scene's last beat), then stops. */
   showStep(step: number): void {
     this.stop();
-    const s = this.segments[Math.max(0, Math.min(this.steps - 1, step))];
-    this.setStep(s.step);
-    this.stop = run(s.start, s.end, (t) => this.draw(t), () => {});
+    this.playing = false;
+    const n = Math.max(0, Math.min(this.steps - 1, step));
+    const parts = this.segments.filter((s) => s.step === n);
+    this.setStep(n);
+    this.stop = run(parts[0].start, parts[parts.length - 1].end, (t) => this.draw(t), () => this.setPlayButton());
+    this.setPlayButton();
   }
 
-  /** Playing through, from time `t`. */
+  /** Plays through to the end, from time `t`. */
   play(t: number): void {
     this.stop();
     this.playing = true;
-    this.setButtons();
+    this.setPlayButton();
     this.stop = run(t, this.total, (now) => this.draw(now), () => {
       this.playing = false;
-      this.setButtons();
+      this.setPlayButton();
     });
   }
 
   pause(): void {
     this.stop();
     this.playing = false;
-    this.setButtons();
+    this.setPlayButton();
   }
 
-  setMode(mode: Mode): void {
-    if (mode === this.mode) return;
-    this.mode = mode;
-    setMode(mode);
-    this.root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-    this.pause();
+  setView(view: View): void {
+    if (view === this.view) return;
+    this.view = view;
+    setView(view);
+    this.root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    this.setScene();
     ({ segments: this.segments, total: this.total } = this.timeline());
-    const step = this.step;
-    this.step = -1; // so the step line is redrawn for the new mode
-    if (mode === 'step') this.showStep(step);
-    else this.play(mode === 'scene' ? 0 : this.segments[step].start);
+    this.showStep(this.step);
   }
 
   destroy(): void {
@@ -287,7 +276,7 @@ export function startApp(root: HTMLElement): () => void {
     const knot = KNOTS.find((k) => k.id === id);
     if (knot) {
       document.title = `${knot.name} - Knots`;
-      page = new KnotPage(root, knot, getMode());
+      page = new KnotPage(root, knot, getView());
     } else if (location.hash === '#/about') {
       document.title = 'About - Knots';
       showAbout(root);

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getMode, startApp } from './app';
+import { getView, startApp } from './app';
 import { KNOTS } from './knots';
 
 let stop = () => {};
@@ -111,14 +111,16 @@ describe('a knot page', () => {
     expect($('.back').getAttribute('href')).toBe('#/');
   });
 
-  it('starts step by step on the first step', () => {
+  const label = (sel: string) => $(sel).getAttribute('aria-label');
+
+  it('starts on the first step of the knot alone', () => {
     open('figure8');
-    expect($('[data-mode="step"]').getAttribute('aria-pressed')).toBe('true');
+    expect($('[data-view="knot"]').getAttribute('aria-pressed')).toBe('true');
     expect(count()).toBe('Step 1 of 4');
     expect(caption()).toBe(KNOTS[4].steps[0].text);
     expect($<HTMLButtonElement>('[data-back]').disabled).toBe(true);
-    expect($('[data-middle]').textContent).toBe('Again');
-    expect($('[data-next]').classList.contains('primary')).toBe(true);
+    expect(label('[data-play]')).toBe('Play');
+    expect($('[data-scene]').textContent).toBe('');
     expect($('[data-art] svg')).not.toBeNull();
   });
 
@@ -135,63 +137,50 @@ describe('a knot page', () => {
     expect($<HTMLButtonElement>('[data-next]').disabled).toBe(true);
     click('[data-back]');
     expect(count()).toBe('Step 3 of 4');
-    click('[data-middle]');
+    click('[data-again]');
     expect(count()).toBe('Step 3 of 4');
   });
 
-  it('plays straight through when chosen, and remembers the choice', () => {
+  it('plays straight through, and plays again from the start at the end', () => {
     open('figure8');
-    click('[data-mode="play"]');
-    expect(getMode()).toBe('play');
-    expect($('[data-middle]').classList.contains('primary')).toBe(true);
     // With less motion it plays to the end at once.
+    click('[data-play]');
     expect(count()).toBe('Step 4 of 4: pull tight');
-    expect($('[data-middle]').textContent).toBe('Play again');
+    expect(label('[data-play]')).toBe('Play again');
     expect($<HTMLButtonElement>('[data-next]').disabled).toBe(true);
-    click('[data-middle]');
-    expect($('[data-middle]').textContent).toBe('Play again');
-    // Back plays on from the step before.
     click('[data-back]');
-    expect(count()).toBe('Step 4 of 4: pull tight');
-
-    go('#/');
-    go('#/k/clove');
-    expect($('[data-mode="play"]').getAttribute('aria-pressed')).toBe('true');
-    click('[data-mode="play"]'); // already chosen: nothing changes
-    click('[data-mode="step"]');
-    expect(getMode()).toBe('step');
-    expect($('[data-middle]').textContent).toBe('Again');
-    expect(count()).toBe('Step 4 of 4: pull tight');
+    expect(count()).toBe('Step 3 of 4');
+    expect(label('[data-play]')).toBe('Play');
   });
 
-  it('pauses and carries on when playing', () => {
+  it('pauses, carries on, and stops when stepping', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     vi.stubGlobal('requestAnimationFrame', undefined);
     vi.useFakeTimers();
-    localStorage.setItem('knots:mode', 'play');
     open('square');
+    vi.advanceTimersByTime(5000);
     expect(count()).toBe('Step 1 of 4');
+    click('[data-play]');
+    expect(label('[data-play]')).toBe('Pause');
+    expect($('[data-play] .fill')).not.toBeNull();
     vi.advanceTimersByTime(3000);
-    click('[data-middle]');
-    expect($('[data-middle]').textContent).toBe('Play');
+    click('[data-play]');
+    expect(label('[data-play]')).toBe('Play');
     const paused = count();
     vi.advanceTimersByTime(20000);
     expect(count()).toBe(paused);
-    click('[data-middle]');
-    expect($('[data-middle]').textContent).toBe('Pause');
+    click('[data-play]');
     vi.advanceTimersByTime(30000);
     expect(count()).toBe('Step 4 of 4: pull tight');
-    expect($('[data-middle]').textContent).toBe('Play again');
-    click('[data-back]');
-    expect(count()).toBe('Step 3 of 4');
-    expect($('[data-middle]').textContent).toBe('Pause');
-    click('[data-next]');
-    expect(count()).toBe('Step 4 of 4: pull tight');
-    click('[data-middle]');
-    click('[data-middle]');
-    vi.advanceTimersByTime(30000);
-    click('[data-middle]');
+    expect(label('[data-play]')).toBe('Play again');
+    click('[data-play]');
+    vi.advanceTimersByTime(100);
     expect(count()).toBe('Step 1 of 4');
+    // Next stops playing: it shows the one step.
+    click('[data-next]');
+    expect(label('[data-play]')).toBe('Play');
+    vi.advanceTimersByTime(30000);
+    expect(count()).toBe('Step 2 of 4');
   });
 });
 
@@ -221,44 +210,53 @@ describe('Settings and About', () => {
 });
 
 describe('in use', () => {
-  it('plays the knot zoomed out where it\u2019s used, and remembers the choice', () => {
+  it('shows the knot zoomed out where it\u2019s used, keeping the step, and remembers the choice', () => {
     stop = startApp(root());
     go('#/k/figure8');
-    click('[data-mode="scene"]');
-    expect(getMode()).toBe('scene');
-    expect($('[data-count]').textContent).toMatch(/^In use: .*pulley block/);
+    click('[data-next]');
+    click('[data-view="scene"]');
+    expect(getView()).toBe('scene');
+    expect($('[data-scene]').textContent).toMatch(/^In use: .*pulley block/);
     expect($('[data-art] svg').classList.contains('scene-art')).toBe(true);
-    expect($('[data-middle]').textContent).toBe('Play again');
-    click('[data-mode="play"]');
+    expect($('[data-count]').textContent).toBe('Step 2 of 4');
+    click('[data-view="scene"]'); // already chosen: nothing changes
+    click('[data-play]');
     expect($('[data-count]').textContent).toBe('Step 4 of 4: pull tight');
+    click('[data-view="knot"]');
+    expect(getView()).toBe('knot');
+    expect($('[data-scene]').textContent).toBe('');
     expect($('[data-art] svg').classList.contains('scene-art')).toBe(false);
+    expect($('[data-count]').textContent).toBe('Step 4 of 4: pull tight');
   });
 
   it('opens in use when that was the last choice', () => {
     localStorage.setItem('knots:mode', 'scene');
     stop = startApp(root());
     go('#/k/cleat');
-    expect($('[data-mode="scene"]').getAttribute('aria-pressed')).toBe('true');
-    expect($('[data-count]').textContent).toBe('In use: A boat tied up to a cleat on the dock.');
+    expect($('[data-view="scene"]').getAttribute('aria-pressed')).toBe('true');
+    expect($('[data-scene]').textContent).toBe('In use: A boat tied up to a cleat on the dock.');
+    expect($('[data-count]').textContent).toBe('Step 1 of 4');
   });
 });
 
-describe('getMode', () => {
-  it('defaults to step by step, even when storage is blocked', () => {
-    expect(getMode()).toBe('step');
+describe('getView', () => {
+  it('defaults to the knot alone, also for the old step and play choices, and when storage is blocked', () => {
+    expect(getView()).toBe('knot');
+    localStorage.setItem('knots:mode', 'play');
+    expect(getView()).toBe('knot');
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked');
     });
-    expect(getMode()).toBe('step');
+    expect(getView()).toBe('knot');
   });
 
-  it('still switches modes when storage is blocked', () => {
+  it('still switches views when storage is blocked', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('blocked');
     });
     stop = startApp(root());
     go('#/k/clove');
-    click('[data-mode="play"]');
-    expect($('[data-mode="play"]').getAttribute('aria-pressed')).toBe('true');
+    click('[data-view="scene"]');
+    expect($('[data-view="scene"]').getAttribute('aria-pressed')).toBe('true');
   });
 });

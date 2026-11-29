@@ -8,7 +8,7 @@ test('opens a knot from the list and steps through tying it', async ({ page }) =
   await page.getByRole('link', { name: /Bowline/ }).click();
   await expect(page.getByRole('heading', { name: 'Bowline' })).toBeVisible();
   await expect(page.locator('[data-count]')).toHaveText('Step 1 of 5');
-  await expect(page.getByRole('button', { name: 'Step by step' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Knot', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
   for (let i = 2; i <= 4; i++) {
     await page.getByRole('button', { name: 'Next' }).click();
@@ -22,16 +22,13 @@ test('opens a knot from the list and steps through tying it', async ({ page }) =
   await expect(page.locator('.knot-card')).toHaveCount(19);
 });
 
-test('plays straight through, and remembers that choice', async ({ page }) => {
+test('plays straight through', async ({ page }) => {
   await page.goto('./#/k/clove');
-  await page.getByRole('button', { name: 'Play through' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   // The whole clove hitch plays in a few seconds.
   await expect(page.locator('[data-count]')).toHaveText('Step 4 of 4: pull tight', { timeout: 15_000 });
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
-
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'Play through' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('the list and every knot page fit the phone screen without sideways scrolling', async ({ page }) => {
@@ -71,16 +68,17 @@ test('Share offers text and email when the browser has no share sheet', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test('In use plays the knot zoomed out in its setting, on every knot page', async ({ page }) => {
+test('In use shows the knot zoomed out in its setting, and is remembered', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./#/k/square');
   await page.getByRole('button', { name: 'In use' }).click();
-  await expect(page.locator('[data-count]')).toHaveText('In use: Tying up a bundle of firewood.');
+  await expect(page.locator('[data-scene]')).toHaveText('In use: Tying up a bundle of firewood.');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
   for (const id of ['bowline', 'trucker', 'snell']) {
     await page.goto(`./#/k/${id}`);
     await expect(page.locator('.scene-art')).toBeVisible();
-    await expect(page.locator('[data-count]')).toHaveText(/^In use: /);
+    await expect(page.locator('[data-scene]')).toHaveText(/^In use: /);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   }
 });
