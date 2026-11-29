@@ -106,8 +106,8 @@ describe('crossings', () => {
     expect(pattern(knot('timber'))).toBe('UOUOUOUOOUUOUOUO');
     // Both turns pass inside the line; the end crosses back over and tucks under that crossing.
     expect(pattern(knot('rolling'))).toBe('OOOOUUUUUUUUOOOOOU');
-    // The loop across the back is behind the wraps; the wraps in front cross over it.
-    expect(pattern(knot('prusik'))).toBe('UUUUUUUUUUUUOOOOOOOOOOOO');
+    // The loop's end along the back is behind the wraps, which all cross over it.
+    expect(pattern(knot('prusik'))).toBe('UUUUUUUUUUOOOOOOOOOO');
   });
 
   it('the fishing knots: turns go over then under, tucks go through their loops', () => {

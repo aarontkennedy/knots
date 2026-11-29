@@ -248,7 +248,14 @@ export function ropeSvg(ropes: readonly Rope[], { progress = 1, width = 4, prop 
     const from = later(run, run.prev) ? runOn(run.line, run.s, -1, run.prev!) : run.s;
     const to = later(run, run.next) ? runOn(run.line, run.e, 1, run.next!) : run.e;
     run.pts = run.line.slice(Math.max(0, from), Math.min(run.line.length, to + 1));
-    run.flat = { head: !!run.prev && !later(run, run.prev), tail: !!run.next && !later(run, run.next) };
+    // An edge also ends a hair early where it ran all the way under a short run to that run's far
+    // end: there it would end on the same line as the cores, a seam. The run beyond, drawn
+    // earlier, runs on under there with its own edge.
+    const through = (other: Run | undefined, at: number) => !!other && later(run, other) && at === (other === run.next ? other.e : other.s);
+    run.flat = {
+      head: (!!run.prev && !later(run, run.prev)) || through(run.prev, from),
+      tail: (!!run.next && !later(run, run.next)) || through(run.next, to),
+    };
   }
   const d = (pts: { x: number; y: number }[]) => pts.map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(2)} ${q.y.toFixed(2)}`).join('');
   const draw = (run: Run) => {

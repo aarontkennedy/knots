@@ -281,14 +281,17 @@ export const KNOTS: Knot[] = [
     ropes: [
       {
         width: 5.2,
-        points: [[4, 24], [16, 24], [28, 24], [40, 24], [46, 30], [54, 42], [70, 44], [82, 44], [88, 50], [88, 58], [80, 61], [72, 58], [56, 50], [46, 49], [34, 48], [24, 47], [12, 46]],
-        over: [[3.8, 4.8], [7.5, 8.5], [12.9, 13.9]],
+        points: [[4, 24], [16, 24], [28, 24], [40, 24], [46, 30], [54, 40], [70, 40], [82, 41], [89, 49], [89, 59], [80, 64], [72, 61], [56, 52], [46, 49], [34, 48], [24, 47], [12, 46]],
+        over: [[3.8, 4.8], [7.5, 8.5], [12.5, 14.3]],
       },
       {
         color: 'b',
         width: 3.2,
-        points: [[98, 50], [86, 50], [76, 50], [66, 50], [56, 56], [44, 54], [39, 44], [45, 35], [56, 33], [65, 40], [68, 52], [64, 64], [56, 74], [46, 80]],
-        under: [[9.5, 10.05]],
+        points: [[98, 50], [86, 50], [76, 50], [66, 50], [56, 56], [44, 54], [39, 44], [45, 35], [56, 31], [63, 34], [68, 50], [67, 64], [58, 75], [46, 81]],
+        // The tuck passes under the standing part: the standing part is lifted over it (and over
+        // the U's lower leg, which it crosses anyway), so the tuck is one piece, with no join
+        // squeezed between the U's two legs.
+        over: [[2, 3.9]],
       },
     ],
     steps: [
@@ -523,27 +526,31 @@ export const KNOTS: Knot[] = [
     uses: ['Sliding a tarp along a ridgeline, then having it stay put', 'A handle or hang point you can move along a rope', 'Climbing and rescue (learn those from an instructor)'],
     remember: 'Wrap the loop around the rope three times, through itself each time. Keep the wraps neat and side by side.',
     width: 2.4,
-    prop: { kind: 'rope', x: -2, y: 40, w: 104, h: 4.4 },
+    // A thick line, so the wraps hug it: the back of each wrap, and the loop's end across the
+    // back, are hidden behind it.
+    prop: { kind: 'rope', x: -2, y: 40, w: 104, h: 9 },
     ropes: [
       {
         color: 'b',
         plainEnd: true,
         points: [
-          // Starts behind the rope, along the back, so the joins in the loop are out of sight.
-          [17, 39.6], [50, 40], [83, 39.6], [87, 43], [82, 47], [77, 33], [72, 47], [67, 33], [62, 47], [57, 33],
-          [53, 48], [54, 56], [56, 72], [55, 85], [50, 88], [45, 85], [44, 72], [46, 56], [47, 48], [43, 33],
-          [38, 47], [33, 33], [28, 47], [23, 33], [18, 47], [13, 43], [17, 39.6],
+          // The loop's end lies along the back of the line; the cord wraps three times toward
+          // the middle, hangs down as the loop, and wraps three times back out the other side.
+          [37, 40], [50, 40.5], [63, 40], [64, 33.4], [61, 46.6], [60.5, 33.4], [57.5, 46.6], [57, 33.4], [54, 46.6],
+          [53, 53], [52.5, 68], [52, 80], [50, 84], [48, 80], [47.5, 68], [47, 53],
+          [46, 46.6], [43, 33.4], [42.5, 46.6], [39.5, 33.4], [39, 46.6], [36, 33.4], [37, 40],
         ],
-        behind: [[0, 4], [5, 6], [7, 8], [9, 10], [18, 19], [20, 21], [22, 23], [24, 26]],
+        // Behind the line from its top edge to its bottom edge, or the other way.
+        behind: [[0, 2.68], [4.16, 4.84], [6.16, 6.84], [17.16, 17.84], [19.16, 19.84], [21.32, 22]],
       },
     ],
     steps: [
-      { at: 5, text: 'Lay a loop of cord, thinner than the rope, behind the rope. Bring one end over the front.' },
-      { at: 10, text: 'Wrap it around the rope three times in all, passing through the loop each time.' },
-      { at: 18, text: 'The end comes out of the middle of the wraps: that’s the loop you hang things from.' },
-      { at: 26, text: 'The wraps lie side by side, three either side of the middle, with the loop across the back.' },
+      { at: 4, text: 'Lay a loop of cord, thinner than the rope, behind the rope. Bring one side over the front.' },
+      { at: 8, text: 'Wrap that side around the rope three times in all, toward the middle.' },
+      { at: 16, text: 'Its end hangs down from the middle of the wraps: the loop you hang things from.' },
+      { at: 22, text: 'The other side wraps three times the same way. The wraps lie side by side, three either side of the loop.' },
     ],
-    tight: { at: [50, 40], scale: [0.6, 0.8], keep: [[12, 13, 14, 15, 16]] },
+    tight: { at: [50, 40], scale: [0.9, 1], keep: [[10, 11, 12, 13, 14]] },
     tightText: 'Snug the wraps tight and neat. Pull the loop and it grips; push the knot itself and it slides.',
   },
   {
