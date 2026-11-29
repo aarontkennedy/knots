@@ -9,6 +9,14 @@ export const GEAR_ICON =
 export const INFO_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6"/><circle class="dot" cx="12" cy="7.5" r="0.6"/></svg>';
 
+// The tabs along the bottom. Styled by .tabbar svg; .fill parts are solid.
+/** A rope tied in an overhand knot. */
+export const KNOT_TAB_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20c4 0 6-3 7.5-6.5S13 5 16.5 5 21 8.5 18.5 11 11 13 9.5 10.5 11.5 6 14 8.5s3 9 8 11.5"/></svg>';
+/** A compass: its ring and needle. */
+export const COMPASS_TAB_ICON =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path class="fill" d="M12 4.5l2.4 7.5h-4.8z"/><path d="M12 19.5l2.4-7.5h-4.8z"/></svg>';
+
 // The knot player's buttons, named by their aria-label. Styled by .controls svg; .fill parts are solid.
 export const PREV_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 export const NEXT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';

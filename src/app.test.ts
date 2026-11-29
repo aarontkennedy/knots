@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getView, startApp } from './app';
 import { KNOTS } from './knots';
+import { SKILLS } from './compass';
 
 let stop = () => {};
 const root = () => document.getElementById('app')!;
@@ -191,6 +192,85 @@ describe('a knot page', () => {
     expect(label('[data-play]')).toBe('Play');
     vi.advanceTimersByTime(30000);
     expect(count()).toBe('Step 2 of 4');
+  });
+});
+
+describe('the tabs', () => {
+  const tabs = () => [...root().querySelectorAll<HTMLAnchorElement>('.tabbar a')].map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('aria-current')]);
+
+  it('show Knots and Compass along the bottom of each list, marking the one you’re on', () => {
+    stop = startApp(root());
+    expect(tabs()).toEqual([['Knots', '#/', 'page'], ['Compass', '#/compass', null]]);
+    go('#/compass');
+    expect(tabs()).toEqual([['Knots', '#/', null], ['Compass', '#/compass', 'page']]);
+    expect($('h1').textContent).toBe('Compass');
+    expect(document.title).toBe('Compass - Knots');
+    go('#/k/bowline');
+    expect(root().querySelector('.tabbar')).toBeNull();
+  });
+
+  it('list the compass skills, each linking to its page', () => {
+    stop = startApp(root());
+    go('#/compass');
+    const cards = root().querySelectorAll<HTMLAnchorElement>('.knot-card');
+    expect(cards).toHaveLength(SKILLS.length);
+    expect(cards[2].getAttribute('href')).toBe('#/c/take');
+    expect(cards[2].textContent).toContain('Take a bearing');
+    expect(cards[2].querySelector('svg.compass-art')).not.toBeNull();
+  });
+
+  it('send Settings and About back to the tab they came from', () => {
+    stop = startApp(root());
+    go('#/compass');
+    go('#/settings');
+    expect($('.back-icon').getAttribute('href')).toBe('#/compass');
+    expect($('.back-icon').getAttribute('aria-label')).toBe('Back to compass');
+    go('#/');
+    go('#/about');
+    expect($('.back-icon').getAttribute('href')).toBe('#/');
+  });
+});
+
+describe('a compass skill', () => {
+  it('shows its steps, its uses and a way to remember it, and steps through', () => {
+    stop = startApp(root());
+    go('#/c/take');
+    const s = SKILLS.find((x) => x.id === 'take')!;
+    expect($('h1').textContent).toBe('Take a bearing');
+    expect(document.title).toBe('Take a bearing - Knots');
+    expect($('.back').getAttribute('href')).toBe('#/compass');
+    expect(root().querySelectorAll('.uses li')).toHaveLength(s.uses.length);
+    expect($('.remember').textContent).toBe(s.remember);
+    expect($('[data-count]').textContent).toBe('Step 1 of 3');
+    expect($('[data-caption]').textContent).toBe(s.steps[0].text);
+    expect($<HTMLButtonElement>('[data-back]').disabled).toBe(true);
+    click('[data-next]');
+    click('[data-next]');
+    expect($('[data-count]').textContent).toBe('Step 3 of 3');
+    expect($('[data-art] svg').classList.contains('compass-art')).toBe(true);
+    click('[data-again]');
+    expect($('[data-count]').textContent).toBe('Step 3 of 3');
+    click('[data-back]');
+    expect($('[data-count]').textContent).toBe('Step 2 of 3');
+    click('[data-next]');
+    click('[data-next]'); // past the last step: back to the first
+    expect($('[data-count]').textContent).toBe('Step 1 of 3');
+  });
+
+  it('plays straight through, and plays again from the start', () => {
+    stop = startApp(root());
+    go('#/c/north');
+    click('[data-play]');
+    expect($('[data-count]').textContent).toBe('Step 4 of 4');
+    expect($('[data-play]').getAttribute('aria-label')).toBe('Play again');
+    click('[data-play]');
+    expect($('[data-count]').textContent).toBe('Step 4 of 4');
+  });
+
+  it('goes back to the list for a skill it doesn’t have', () => {
+    stop = startApp(root());
+    go('#/c/nope');
+    expect($('h1').textContent).toBe('Knots');
   });
 });
 

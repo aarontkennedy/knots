@@ -23,6 +23,35 @@ test('opens a knot from the list and steps through tying it', async ({ page }) =
   await expect(page.locator('.knot-card')).toHaveCount(19);
 });
 
+test('the Compass tab lists compass skills, and steps through one', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Compass', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Compass', exact: true })).toBeVisible();
+  await expect(page.locator('.knot-card')).toHaveCount(7);
+  await page.getByRole('link', { name: /Follow a bearing/ }).click();
+  await expect(page.locator('[data-count]')).toHaveText('Step 1 of 3');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('[data-count]')).toHaveText('Step 2 of 3');
+  await page.getByRole('link', { name: 'Compass' }).click();
+  await page.getByRole('link', { name: 'Knots', exact: true }).click();
+  await expect(page.locator('.knot-card')).toHaveCount(19);
+});
+
+test('every compass skill fits the phone screen, above the tabs', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#/compass');
+  // The last card scrolls clear of the tab bar.
+  await page.locator('.knot-card').last().scrollIntoViewIfNeeded();
+  const [card, tabs] = await Promise.all([page.locator('.knot-card').last().boundingBox(), page.locator('.tabbar').boundingBox()]);
+  expect(card!.y + card!.height).toBeLessThanOrEqual(tabs!.y);
+  const hrefs = await page.locator('.knot-card').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
+  for (const href of hrefs) {
+    await page.goto(`./${href}`);
+    await expect(page.locator('[data-art] svg')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), href).toBeLessThanOrEqual(0);
+  }
+});
+
 test('plays straight through', async ({ page }) => {
   await page.goto('./#/k/clove');
   await page.getByRole('button', { name: 'Play', exact: true }).click();

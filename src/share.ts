@@ -2,7 +2,7 @@
 // and email links where there's no share sheet. Nothing is sent by the app itself.
 
 export const SHARE_TITLE = 'Knots';
-export const SHARE_TEXT = 'Useful knots and how to tie them, on your phone. No ads or accounts, and it works offline.';
+export const SHARE_TEXT = 'Useful knots and compass skills, on your phone. No ads or accounts, and it works offline.';
 const EMAIL_SUBJECT = 'A knots app for your phone';
 
 /** The app's address, without any knot in the URL. */

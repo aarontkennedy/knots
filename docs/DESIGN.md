@@ -62,3 +62,26 @@ animating.
 The chips at the top narrow the list to knots for one job. Each knot has a `level` (1 easy,
 2 medium, 3 hard) that isn't shown: a narrowed list puts the easiest knots first, keeping the
 list's order among knots of the same level. All shows every knot in the list's order.
+
+## Compass
+
+The Compass tab (`src/compass.ts`, drawn by `src/compassDraw.ts`) lists compass skills with
+the same page as a knot: steps with Back, Again, Play and Next, what it's for and a way to
+remember it. Each step is a picture of a baseplate compass seen from above, and names only
+what it changes from the step before: the dial's bearing, the way you face, the compass's
+place on a map, or a part to point out (the rest fades back, and a small part gets a ring).
+The step animates the change, the short way round.
+
+- **In the field** you face up the page, so turning yourself turns the land and the needle
+  around you. Landmarks sit on the horizon at their bearings.
+- **On a map**, north is up and the compass lies with its edge along the line between you
+  and where you're going. The needle points to the map's magnetic north (its declination),
+  which the declination mark in the corner shows, drawn wider than it is so it reads.
+
+`src/compass.test.ts` checks that each field skill ends with red in the shed and the dial
+matching the way you face, and that the map's line and the compass along it agree.
+
+## Tabs
+
+Knots and Compass are tabs along the bottom of the two lists. A knot or skill page has a
+back link instead, and Settings and About go back to the tab they came from.

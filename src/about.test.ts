@@ -20,7 +20,7 @@ describe('the About page', () => {
   it('covers installing, safety, feedback, privacy and copyright', () => {
     const main = mount();
     const headings = [...main.querySelectorAll('h2')].map((h) => h.textContent);
-    expect(headings).toEqual(['Add it to your phone', 'Use knots safely', 'Feedback', 'Privacy', 'Copyright', 'Third-party software']);
+    expect(headings).toEqual(['Add it to your phone', 'Use it safely', 'Feedback', 'Privacy', 'Copyright', 'Third-party software']);
     expect(main.textContent).toContain(`© 2026 ${OWNER}`);
     expect(main.querySelector<HTMLAnchorElement>('a.btn')!.href).toBe(`mailto:${FEEDBACK_EMAIL}?subject=Knots%20feedback`);
   });

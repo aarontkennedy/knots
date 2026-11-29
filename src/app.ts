@@ -1,12 +1,16 @@
-// The app: a list of knots, and a page for each that shows how to tie it (the knot alone, or
-// zoomed out where it's used: the choice is remembered; stepped through or played straight
-// through), what it's for and how to remember it.
+// The app: two tabs, Knots and Compass. Knots is a list of knots, and a page for each that
+// shows how to tie it (the knot alone, or zoomed out where it's used: the choice is
+// remembered; stepped through or played straight through), what it's for and how to remember
+// it. Compass is the same for compass skills (src/compassPage.ts).
 import { KNOTS, TASKS, type Knot, type Task } from './knots';
 import { knotSvg } from './draw';
 import { SCENES, sceneSvg } from './scenes';
 import { frameAt, run, timeline, type Segment } from './player';
 import { mountAbout } from './about';
-import { BACK_ICON, GEAR_ICON, INFO_ICON, NEXT_ICON, PAUSE_ICON, PLAY_ICON, PREV_ICON, REPLAY_ICON, SHARE_ICON } from './icons';
+import { BACK_ICON, COMPASS_TAB_ICON, GEAR_ICON, INFO_ICON, KNOT_TAB_ICON, NEXT_ICON, PAUSE_ICON, PLAY_ICON, PREV_ICON, REPLAY_ICON, SHARE_ICON } from './icons';
+import { CHEVRON, esc } from './html';
+import { SKILLS } from './compass';
+import { compassListHtml, SkillPage } from './compassPage';
 import { openShareSheet, shareLinks } from './share';
 import { getAppearance, setAppearance, type Appearance } from './theme';
 
@@ -31,17 +35,30 @@ function setView(view: View): void {
   }
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-const CHEVRON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 
 /** The list's filter: kept while the app is open, so coming back from a knot keeps it. */
 let filter: Task | 'all' = 'all';
 
-function homeHtml(): string {
+/** The two lists, a tab each. */
+export type Tab = 'knots' | 'compass';
+const TABS: { id: Tab; href: string; label: string; icon: string }[] = [
+  { id: 'knots', href: '#/', label: 'Knots', icon: KNOT_TAB_ICON },
+  { id: 'compass', href: '#/compass', label: 'Compass', icon: COMPASS_TAB_ICON },
+];
+
+/** The last tab shown, so Settings and About go back to it. */
+let tab: Tab = 'knots';
+
+const tabBar = (current: Tab) =>
+  `<nav class="tabbar" aria-label="Sections">${TABS.map(
+    (t) => `<a href="${t.href}"${t.id === current ? ' aria-current="page"' : ''}>${t.icon}<span>${t.label}</span></a>`,
+  ).join('')}</nav>`;
+
+/** A list's top bar: its title, then Share, Settings and About. */
+function listTop(title: string): string {
   const links = shareLinks();
   return `<header class="topbar">
-  <h1>Knots</h1>
+  <h1>${title}</h1>
   <button type="button" class="top-action top-icon" data-share aria-label="Share" aria-expanded="false">${SHARE_ICON}</button>
   <a class="top-action top-icon" href="#/settings" aria-label="Settings">${GEAR_ICON}</a>
   <a class="top-action top-icon" href="#/about" aria-label="About">${INFO_ICON}</a>
@@ -49,8 +66,12 @@ function homeHtml(): string {
 <div class="share-menu" data-share-menu hidden>
   <a class="btn" href="${links.text}">Send a text</a>
   <a class="btn secondary" href="${links.email}">Send an email</a>
-</div>
-<main class="page">
+</div>`;
+}
+
+function homeHtml(): string {
+  return `${listTop('Knots')}
+<main class="page tabbed">
   <h2 class="filter-label" id="filter-label">What do you need to do?</h2>
   <div class="chips" role="group" aria-labelledby="filter-label">${[{ id: 'all', label: 'All' }, ...TASKS]
     .map((t) => `<button type="button" class="chip" data-filter="${t.id}" aria-pressed="${t.id === filter}">${t.label}</button>`)
@@ -58,8 +79,13 @@ function homeHtml(): string {
   <ul class="knot-list">${KNOTS.map(
     (k) => `<li data-knot="${k.id}"><a class="knot-card" href="#/k/${k.id}">${knotSvg(k, 1, 1)}<span class="knot-card-text"><span class="knot-card-name">${esc(k.name)}</span><span class="knot-card-summary">${esc(k.summary)}</span></span></a></li>`,
   ).join('')}</ul>
-</main>`;
+</main>
+${tabBar('knots')}`;
 }
+
+const compassHtml = () => `${listTop('Compass')}
+<main class="page tabbed">${compassListHtml()}</main>
+${tabBar('compass')}`;
 
 /**
  * Shows only the knots for the chosen job, easiest first (otherwise in the list's order).
@@ -100,7 +126,7 @@ function setUpFilter(root: HTMLElement): void {
 
 /** A page under the list (About, Settings): back arrow, centered title. */
 const subHeader = (title: string) =>
-  `<header class="topbar sub"><a class="back-icon top-icon" href="#/" aria-label="Back to knots">${BACK_ICON}</a><h1>${title}</h1></header>`;
+  `<header class="topbar sub"><a class="back-icon top-icon" href="${TABS.find((t) => t.id === tab)!.href}" aria-label="Back to ${tab}">${BACK_ICON}</a><h1>${title}</h1></header>`;
 
 function showAbout(root: HTMLElement): void {
   root.innerHTML = `${subHeader('About')}<main class="page prose about"></main>`;
@@ -270,15 +296,27 @@ class KnotPage {
 
 /** Shows the page for the current address, and follows changes to it. */
 export function startApp(root: HTMLElement): () => void {
-  let page: KnotPage | null = null;
+  let page: KnotPage | SkillPage | null = null;
   const show = () => {
     page?.destroy();
     page = null;
     const id = /^#\/k\/([\w-]+)$/.exec(location.hash)?.[1];
     const knot = KNOTS.find((k) => k.id === id);
+    const skillId = /^#\/c\/([\w-]+)$/.exec(location.hash)?.[1];
+    const skill = SKILLS.find((s) => s.id === skillId);
     if (knot) {
+      tab = 'knots';
       document.title = `${knot.name} - Knots`;
       page = new KnotPage(root, knot, getView());
+    } else if (skill) {
+      tab = 'compass';
+      document.title = `${skill.name} - Knots`;
+      page = new SkillPage(root, skill);
+    } else if (location.hash === '#/compass') {
+      tab = 'compass';
+      document.title = 'Compass - Knots';
+      root.innerHTML = compassHtml();
+      setUpShare(root);
     } else if (location.hash === '#/about') {
       document.title = 'About - Knots';
       showAbout(root);
@@ -286,6 +324,7 @@ export function startApp(root: HTMLElement): () => void {
       document.title = 'Settings - Knots';
       showSettings(root);
     } else {
+      tab = 'knots';
       document.title = 'Knots';
       root.innerHTML = homeHtml();
       setUpShare(root);

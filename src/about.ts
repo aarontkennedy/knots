@@ -9,8 +9,8 @@ export const FEEDBACK_EMAIL = 'aarontkennedy@gmail.com';
 const NOTICES_URL = 'THIRD_PARTY_NOTICES.txt';
 
 const html = `
-  <p>Useful knots for around the house, camp, boat and fishing: what each is for, a way to
-  remember it, and how to tie it, made by ${OWNER}. No ads, no accounts and no tracking. After your first visit, it works without
+  <p>Useful knots for around the house, camp, boat and fishing, and how to find your way with
+  a compass: what each is for, a way to remember it, and how to do it, made by ${OWNER}. No ads, no accounts and no tracking. After your first visit, it works without
   an internet connection, so it’s there at the campsite or on the water.</p>
 
   <h2>Add it to your phone</h2>
@@ -40,13 +40,15 @@ const html = `
   <p>To send Knots to someone else, tap the <b>Share</b> button at the top of the list of
   knots: three dots joined by lines. You can send it by text or email.</p>
 
-  <h2>Use knots safely</h2>
+  <h2>Use it safely</h2>
   <p>This app is for learning everyday knots. Practice a knot before you rely on it,
   check it each time you tie it, and leave a good length of tail.</p>
   <p>Don’t trust your safety to a knot you learned here alone. For climbing, rescue,
   lifting, or anything where a failure could hurt someone, learn from a qualified
-  instructor and use gear rated for the job. The app is provided as is, without any
-  warranty.</p>
+  instructor and use gear rated for the job.</p>
+  <p>Practice with a map and compass somewhere you know before you rely on them in the
+  backcountry, and don’t count on a phone alone to find your way. The app is provided as is,
+  without any warranty.</p>
 
   <h2>Feedback</h2>
   <p>Found a mistake, or have a knot you’d like to see? Send an email.</p>

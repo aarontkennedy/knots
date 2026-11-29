@@ -1,7 +1,9 @@
 # Knots
 
 An offline phone web app showing useful knots (ten everyday ones, five for camping and canoeing, and four fishing knots): what each is for, a way to remember
-it, and an animation of tying it, step by step or played straight through.
+it, and an animation of tying it, step by step or played straight through. A second tab,
+Compass, does the same for compass skills: the parts of a compass, finding north, taking
+and following a bearing, and using one with a map.
 
 ```
 npm install
