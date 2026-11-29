@@ -112,20 +112,28 @@ interface Run {
   width: number;
 }
 
-/** How far a flat end's core reaches past its edge, to hide the seam at the join. */
+/** How far a flat end's edge starts after its core, to hide the seam at the join. */
 const SEAM = 0.6;
 
-/** `pts` with its first and/or last point pushed out `by` along the line. */
-function reach(pts: { x: number; y: number }[], head: boolean, tail: boolean, by: number) {
-  const out = [...pts];
-  const push = (i: number, j: number) => {
-    const a = out[i];
-    const b = out[j];
-    const len = dist(a, b) || 1;
-    out[i] = { x: a.x + ((a.x - b.x) / len) * by, y: a.y + ((a.y - b.y) / len) * by };
-  };
-  if (out.length > 1 && head) push(0, 1);
-  if (out.length > 1 && tail) push(out.length - 1, out.length - 2);
+/** `pts` without its first `by` of length. */
+function trimHead(pts: { x: number; y: number }[], by: number) {
+  let left = by;
+  for (let i = 1; i < pts.length; i++) {
+    const d = dist(pts[i - 1], pts[i]);
+    if (d > left) {
+      const f = left / d;
+      const a = pts[i - 1];
+      return [{ x: a.x + (pts[i].x - a.x) * f, y: a.y + (pts[i].y - a.y) * f }, ...pts.slice(i)];
+    }
+    left -= d;
+  }
+  return pts.slice(-1);
+}
+
+/** `pts` without the first and/or last `by` of length. */
+function trim(pts: { x: number; y: number }[], head: boolean, tail: boolean, by: number) {
+  let out = head ? trimHead(pts, by) : pts;
+  if (tail) out = trimHead([...out].reverse(), by).reverse();
   return out;
 }
 
@@ -219,28 +227,40 @@ export function ropeSvg(ropes: readonly Rope[], { progress = 1, width = 4, prop 
   // Pieces behind the prop are drawn first of all.
   const drawn = [...runs.filter((r) => r.z < -1), ...runs.filter((r) => r.z >= -1)];
   const index = new Map(drawn.map((run, i) => [run, i]));
-  // Where two runs meet, the one drawn first runs a sample on under the other, so the rope has
-  // no seams. The one drawn second starts flat at the join (its core a hair sooner, over the
-  // same color): a rounded end, or a sample of overlap, would poke out over a strand drawn
-  // between them, one it passes under.
+  // Where two runs meet, the one drawn first runs on a little under the other, so the rope has
+  // no seams. The one drawn second starts flat at the join, its edge a hair later than its core
+  // (the first one's edge shows either side there, so no dark line crosses the rope): a rounded
+  // end, or overlap, would poke out over a strand drawn between them, one it passes under, or
+  // over the prop.
   const later = (run: Run, other?: Run) => !!other && index.get(other)! > index.get(run)!;
+  /** Samples from `i` stepping by `dir` until past the seam, staying within `other`. */
+  const runOn = (line: Sample[], i: number, dir: 1 | -1, other: Run) => {
+    let j = i;
+    let len = 0;
+    while (len < 2 * SEAM && j + dir >= other.s && j + dir <= other.e) {
+      len += dist(line[j], line[j + dir]);
+      j += dir;
+    }
+    return j;
+  };
   for (const run of drawn) {
     if (!run.line) continue;
-    const from = run.s - (later(run, run.prev) ? 1 : 0);
-    const to = run.e + (later(run, run.next) ? 1 : 0);
+    const from = later(run, run.prev) ? runOn(run.line, run.s, -1, run.prev!) : run.s;
+    const to = later(run, run.next) ? runOn(run.line, run.e, 1, run.next!) : run.e;
     run.pts = run.line.slice(Math.max(0, from), Math.min(run.line.length, to + 1));
     run.flat = { head: !!run.prev && !later(run, run.prev), tail: !!run.next && !later(run, run.next) };
   }
   const d = (pts: { x: number; y: number }[]) => pts.map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(2)} ${q.y.toFixed(2)}`).join('');
   const draw = (run: Run) => {
     const path = d(run.pts);
+    const edge = run.flat ? d(trim(run.pts, run.flat.head, run.flat.tail, SEAM)) : path;
     // Edge first (butt ends, so it never draws a seam across the rope), then the core.
     const tip = run.tip ? run.pts[run.pts.length - 1] : null;
     // The rope's other free ends are rounded, as they'd look without a flat join.
     const ends = run.line ? [...(run.prev ? [] : [run.pts[0]]), ...(run.next || run.tip ? [] : [run.pts[run.pts.length - 1]])] : [];
     return (
-      `<path class="rope-edge" d="${path}" stroke-width="${run.width + 1.6}"/>` +
-      `<path class="rope-core ${run.color}" d="${run.flat ? d(reach(run.pts, run.flat.head, run.flat.tail, SEAM)) : path}" stroke-width="${run.width}"/>` +
+      `<path class="rope-edge" d="${edge}" stroke-width="${run.width + 1.6}"/>` +
+      `<path class="rope-core ${run.color}" d="${path}" stroke-width="${run.width}"/>` +
       (tip ? `<circle class="rope-tip ${run.color}" cx="${tip.x.toFixed(2)}" cy="${tip.y.toFixed(2)}" r="${(run.width / 2).toFixed(2)}"/>` : '') +
       ends
         .map((q) => `<circle class="rope-cap ${run.color}" cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r="${(run.width / 2).toFixed(2)}"/>`)

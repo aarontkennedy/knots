@@ -492,8 +492,10 @@ export const KNOTS: Knot[] = [
           [55, 56], [66, 64], [69, 66], [71, 56], [71, 44], [68, 37], [63, 44], [59, 53], [56, 62], [55, 76],
           [55, 96],
         ],
-        behind: [[3.6, 5.9], [9, 11.9], [15, 17.9], [22, 24.9]],
-        under: [[8, 8.5], [14.2, 14.75], [27.25, 27.85]],
+        // Each turn passes under the line, turns, and goes under it again: one under piece,
+        // from in front of the pole to its edge on the way back up, then behind the pole.
+        behind: [[3.6, 5.9], [10, 11.9], [16, 17.9], [22.4, 24.9]],
+        under: [[7.6, 10], [13.5, 16], [26.9, 28.3]],
       },
     ],
     steps: [
