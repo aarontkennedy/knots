@@ -19,9 +19,11 @@ passing over another shows a gap either side.
 - **Two ropes** (square knot, sheet bend) are drawn one after the other in two colors; a rope
   can have its own thickness. **Doubled rope** (figure-eight loop) is drawn as two strands
   with a fold leading, opening into the loop at the end.
+- **Pulling tight** squeezes the knot toward its middle, or, where that can't give a neat
+  knot (prusik), moves the same points to a pose placed by hand.
 - **What it's tied to.** A post, rail, cleat, hook, ring (anchor bend) or another rope
-  (prusik). A closed loop of cord (prusik) starts and ends hidden behind the rope it's
-  wrapped on, so the join never shows.
+  (prusik). A loop of cord (prusik) is a doubled rope whose start is a loop too: the open
+  loop is laid first, then the other end wraps the rope and hooks through it.
 - **Checking a knot.** Which piece goes over at each crossing is what makes a knot that knot
   and not another. `crossings()` lists them; `dev.html` marks them; `src/knots.test.ts` pins
   each knot's over-and-under pattern so a change to the points can't quietly break one. A

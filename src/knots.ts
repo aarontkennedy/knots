@@ -532,25 +532,40 @@ export const KNOTS: Knot[] = [
     ropes: [
       {
         color: 'b',
-        plainEnd: true,
+        // A loop of cord, doubled: one end stays open under the line as the loop; the other wraps
+        // the line three times, each time hooking through the loop, then hangs down through it.
         points: [
-          // The loop's end lies along the back of the line; the cord wraps three times toward
-          // the middle, hangs down as the loop, and wraps three times back out the other side.
-          [37, 40], [50, 40.5], [63, 40], [64, 33.4], [61, 46.6], [60.5, 33.4], [57.5, 46.6], [57, 33.4], [54, 46.6],
-          [53, 53], [52.5, 68], [52, 80], [50, 84], [48, 80], [47.5, 68], [47, 53],
-          [46, 46.6], [43, 33.4], [42.5, 46.6], [39.5, 33.4], [39, 46.6], [36, 33.4], [37, 40],
+          [77, 62], [59, 62], [41, 62], [31, 62], [23, 58], [19, 50], [19, 44], [19.5, 33.4], [23, 40], [27, 46.6],
+          [31, 54], [34, 60], [36.5, 64], [39, 60], [39.5, 54], [40, 46.6], [40.5, 33.4], [44, 40], [48, 46.6], [50, 54],
+          [51.5, 60], [54, 64], [56.5, 60], [57, 54], [57.5, 46.6], [58, 33.4], [61.5, 40], [65, 46.6], [66, 54], [66.5, 62],
+          [66.5, 70], [66.5, 78], [66.5, 90],
         ],
-        // Behind the line from its top edge to its bottom edge, or the other way.
-        behind: [[0, 2.68], [4.16, 4.84], [6.16, 6.84], [17.16, 17.84], [19.16, 19.84], [21.32, 22]],
+        double: { gap: 3.2, eye: 30, eyeGap: 9, start: { gap: 14, from: 2.5, to: 4.5 } },
+        // Each wrap goes behind the line from its top edge to its bottom edge, then down under the
+        // loop's upper side, round inside it, and back up over it (the last goes on down through).
+        behind: [[7, 9], [16, 18], [25, 27]],
+        under: [[9.3, 10.9], [18.3, 19.9], [27.3, 28.9]],
       },
     ],
     steps: [
-      { at: 4, text: 'Lay a loop of cord, thinner than the rope, behind the rope. Bring one side over the front.' },
-      { at: 8, text: 'Wrap that side around the rope three times in all, toward the middle.' },
-      { at: 16, text: 'Its end hangs down from the middle of the wraps: the loop you hang things from.' },
-      { at: 22, text: 'The other side wraps three times the same way. The wraps lie side by side, three either side of the loop.' },
+      { at: 4, text: 'Start with a loop of cord, thinner than the rope, under the rope.' },
+      { at: 15, text: 'Take one end up over the rope, around behind it, and through the loop.' },
+      { at: 24, text: 'Wrap it around the rope again, through the loop each time.' },
+      { at: 32, text: 'Wrap a third time, then pull the end down through the loop. Hang things from it.' },
     ],
-    tight: { at: [50, 40], scale: [0.9, 1], keep: [[10, 11, 12, 13, 14]] },
+    // Pulled tight, the wraps lie snug side by side and the loop closes up under them, each
+    // wrap still hooked through it.
+    tight: {
+      loop: 10,
+      pose: [
+        [
+            [72, 55], [65, 55], [45, 55], [33, 55], [28, 52], [27.5, 46], [29, 40], [30, 33.4], [33.5, 40], [37, 46.6],
+            [37.5, 50.5], [38.5, 53], [41.5, 55], [44.5, 53], [45, 50.5], [45.2, 45], [45.5, 33.4], [47.5, 40], [49, 46.6], [49.5, 50.5],
+            [50.5, 53], [53.5, 55], [56.5, 53], [57, 50.5], [57.2, 45], [57.5, 33.4], [59.5, 40], [61, 46.6], [61.5, 50.5], [62, 55],
+            [62, 62], [62, 75], [62, 90],
+        ],
+      ],
+    },
     tightText: 'Snug the wraps tight and neat. Pull the loop and it grips; push the knot itself and it slides.',
   },
   {
@@ -593,20 +608,23 @@ export const KNOTS: Knot[] = [
       {
         points: [
           [44, 2], [44, 20], [45, 38], [47, 52], [49.5, 58], [51, 69], [56, 74], [62, 68], [61, 56], [58, 44],
-          [54, 32], [48, 26], [40, 23], [34, 28], [36, 36], [52, 42], [64, 46], [70, 56], [68, 70], [60, 80],
-          [53, 87], [50, 92],
+          [54, 32], [48, 26], [40, 23], [34, 28], [36, 36], [52, 42], [64, 46], [70, 56], [70, 66], [62, 74],
+          [52, 77], [42, 78],
         ],
-        behind: [[4.6, 5.4], [18.6, 21]],
+        behind: [[4.6, 5.4], [18.5, 20.5]],
         under: [[11, 12], [15.1, 16]],
-        double: { gap: 3.6, eye: 19, eyeGap: 10 },
+        // The hook goes through the loop at the end, which comes across it: the upper side
+        // passes in front of the shank, the lower one behind the shank and the point. The fold
+        // joining them is in the open, left of the hook.
+        double: { gap: 3.6, eye: 19, eyeGap: 10, a: { behind: [[4.6, 5.4]], under: [[11, 12], [15.1, 16]] } },
       },
     ],
     steps: [
       { at: 6, text: 'Double the line and push the loop through the eye.' },
       { at: 16, text: 'Tie a loose overhand knot with the loop around the doubled line.' },
-      { at: 21, text: 'Pass the loop over the hook, so it goes around behind it.' },
+      { at: 21, text: 'Pass the loop over the hook, so the hook goes through it.' },
     ],
-    tight: { at: [50, 60], scale: [0.6, 0.55], keep: [[0, 4, 5]] },
+    tight: { at: [50, 60], scale: [0.6, 0.55], keep: [[0, 4, 5, 19, 20, 21]] },
     tightText: 'Wet it and pull both ends so the loop snugs up around the eye. Trim the end.',
   },
   {

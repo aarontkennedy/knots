@@ -270,10 +270,11 @@ export const SCENES: Record<string, Scene> = {
   prusik: {
     caption: 'A tarp hung from a ridgeline: slide the prusik to move it, and it stays put.',
     scale: 0.5,
-    pin: [[50, 40], [50, 30]],
+    // The hang loop's end, under the tarp's peak.
+    pin: [[62, 40], [50, 30]],
     back: sky(78) + rect('s-grass', 0, 78, 100, 22) + rect('s-trunk', -4, 0, 9, 100) + rect('s-trunk', 95, 0, 9, 100),
     prop: `<path class="rope-edge" d="M-120 40H220" stroke-width="10.6"/><path class="rope-core a" d="M-120 40H220" stroke-width="9"/>`,
-    front: path('s-canvas', 'M50 52L6 92H94Z') + path('s-canvas-dark', 'M50 52L94 92H86Z') + circle('s-metal', 50, 51, 1.6),
+    front: path('s-canvas', 'M50 55L6 92H94Z') + path('s-canvas-dark', 'M50 55L94 92H86Z') + circle('s-metal', 50, 54, 1.6),
     leads: [],
   },
   clinch: {

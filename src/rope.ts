@@ -10,14 +10,18 @@
 export type Point = readonly [number, number];
 type Ranges = readonly (readonly [number, number])[];
 
-export interface Rope {
-  points: readonly Point[];
-  /** Pieces (in point numbers, fractions allowed) that pass over everything else. */
+/** How pieces stack: in point numbers, fractions allowed. */
+export interface Layers {
+  /** Pieces that pass over everything else. */
   over?: Ranges;
   /** Pieces that pass under everything else. */
   under?: Ranges;
   /** Pieces hidden behind the thing the knot is tied to. */
   behind?: Ranges;
+}
+
+export interface Rope extends Layers {
+  points: readonly Point[];
   /** A second color, for knots that join two ropes. */
   color?: 'a' | 'b';
   /** This rope's own thickness, when it differs from the knot's. */
@@ -26,9 +30,13 @@ export interface Rope {
   plainEnd?: boolean;
   /**
    * Rope folded in two (a bight), drawn as two strands `gap` apart with the fold leading.
-   * From point `eye` on, the strands spread to `eyeGap` apart, opening into a loop.
+   * From point `eye` on, the strands spread to `eyeGap` apart, opening into a loop. `a` and
+   * `b` stack one strand differently from the rope (such as a loop around a hook, one side in
+   * front of it and the other behind). With `start`, the other end is a loop too (a loop of
+   * cord): the strands start `start.gap` apart, closed by a fold, and close up to `gap` from
+   * point `start.from` to `start.to`.
    */
-  double?: { gap: number; eye?: number; eyeGap?: number };
+  double?: { gap: number; eye?: number; eyeGap?: number; start?: { gap: number; from: number; to: number }; a?: Layers; b?: Layers };
 }
 
 /** Samples per span between two points: enough for smooth curves. */
@@ -146,6 +154,8 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 function strands(c: Sample[], d: NonNullable<Rope['double']>) {
   const last = c[c.length - 1].at;
   const gapAt = (at: number) => {
+    const st = d.start;
+    if (st && at < st.to) return d.gap + (st.gap - d.gap) * smooth(Math.min(1, (st.to - at) / Math.max(1e-6, st.to - st.from)));
     if (d.eye === undefined || at <= d.eye) return d.gap;
     return d.gap + ((d.eyeGap ?? d.gap) - d.gap) * smooth(Math.min(1, (at - d.eye) / Math.max(1e-6, last - d.eye)));
   };
@@ -172,7 +182,19 @@ function strands(c: Sample[], d: NonNullable<Rope['double']>) {
     const ny = tx * Math.cos(th) + ty * Math.sin(th);
     fold.push({ x: end.x + nx * r, y: end.y + ny * r, at: end.at });
   }
-  return { a: side(1), b: side(-1), fold };
+  // A loop at the start: from the first strand's start, back behind it, round to the second's.
+  const head: Sample[] = [];
+  if (d.start) {
+    const f = frame(0);
+    const r0 = gapAt(c[0].at) / 2;
+    for (let k = 0; k <= 12; k++) {
+      const th = (Math.PI * k) / 12;
+      const nx = -f.ty * Math.cos(th) - f.tx * Math.sin(th);
+      const ny = f.tx * Math.cos(th) - f.ty * Math.sin(th);
+      head.push({ x: c[0].x + nx * r0, y: c[0].y + ny * r0, at: c[0].at });
+    }
+  }
+  return { a: side(1), b: side(-1), fold, head };
 }
 
 export interface DrawOptions {
@@ -196,17 +218,18 @@ export function ropeSvg(ropes: readonly Rope[], { progress = 1, width = 4, prop 
     if (budget <= 0) return;
     const visible = cutAt(s, budget);
     budget -= Math.min(budget, lengths[r]);
-    const zOf = (at: number) => (inRange(at, rope.behind) ? -2 : inRange(at, rope.over) ? 1 : inRange(at, rope.under) ? -1 : 0);
+    const zIn = (l: Layers) => (at: number) => (inRange(at, l.behind) ? -2 : inRange(at, l.over) ? 1 : inRange(at, l.under) ? -1 : 0);
+    const zOf = zIn(rope);
     const color = rope.color ?? 'a';
     const w = rope.width ?? width;
     // Split a strand into runs wherever the stacking changes.
-    const split = (line: Sample[], tip: boolean) => {
+    const split = (line: Sample[], tip: boolean, z = zOf) => {
       let start = 0;
       let prev: Run | undefined;
       for (let i = 1; i <= line.length; i++) {
         // Short runs too, so a rope crossing itself is never one path (which would hide the gap).
-        if (i === line.length || zOf(line[i].at) !== zOf(line[start].at) || i - start >= RUN) {
-          const run: Run = { z: zOf(line[start].at), rope: r, order: start, line, s: start, e: Math.min(i, line.length - 1), prev, pts: [], color, tip: tip && i === line.length, width: w };
+        if (i === line.length || z(line[i].at) !== z(line[start].at) || i - start >= RUN) {
+          const run: Run = { z: z(line[start].at), rope: r, order: start, line, s: start, e: Math.min(i, line.length - 1), prev, pts: [], color, tip: tip && i === line.length, width: w };
           if (prev) prev.next = run;
           runs.push(run);
           prev = run;
@@ -215,12 +238,15 @@ export function ropeSvg(ropes: readonly Rope[], { progress = 1, width = 4, prop 
       }
     };
     if (rope.double) {
-      const { a, b, fold } = strands(visible, rope.double);
-      split(a, false);
-      split(b, false);
+      const { a, b, fold, head } = strands(visible, rope.double);
+      split(a, false, zIn(rope.double.a ?? rope));
+      split(b, false, zIn(rope.double.b ?? rope));
       const end = visible[visible.length - 1];
+      // The fold is drawn before the strands (order -1) with its whole edge: each strand's end,
+      // drawn over it, covers the join.
       const pts = [a[a.length - 2], ...fold, b[b.length - 2]];
-      runs.push({ z: zOf(end.at), rope: r, order: visible.length - 1, s: 0, e: 0, pts, flat: { head: true, tail: true }, color, tip: false, width: w });
+      runs.push({ z: zOf(end.at), rope: r, order: -1, s: 0, e: 0, pts, color, tip: false, width: w });
+      if (head.length) runs.push({ z: zOf(0), rope: r, order: -1, s: 0, e: 0, pts: [a[1], ...head, b[1]], color, tip: false, width: w });
     } else split(visible, !rope.plainEnd);
   });
   runs.sort((a, b) => a.z - b.z || a.rope - b.rope || a.order - b.order);
@@ -281,20 +307,28 @@ export function ropeSvg(ropes: readonly Rope[], { progress = 1, width = 4, prop 
 /** How a knot looks pulled tight: its body squeezed toward a point, the ends left long. */
 export interface Tight {
   /** The middle of the knot. */
-  at: Point;
+  at?: Point;
   /** How much to squeeze, across and down (1 is not at all). */
-  scale: readonly [number, number];
+  scale?: readonly [number, number];
   /** Points left where they are, per rope (default: each rope's two ends). */
   keep?: readonly (readonly number[])[];
+  /** How far apart a doubled rope's starting loop closes up to (it stays open otherwise). */
+  loop?: number;
+  /** The points pulled tight, per rope, placed by hand instead of squeezed (same count). */
+  pose?: readonly (readonly Point[])[];
 }
 
 /** The ropes pulled tight. */
 export function tighten(ropes: readonly Rope[], t: Tight): Rope[] {
   return ropes.map((rope, r) => {
     const keep = t.keep?.[r] ?? [0, rope.points.length - 1];
+    const [ax, ay] = t.at ?? [50, 50];
+    const [sx, sy] = t.scale ?? [1, 1];
+    const d = rope.double;
     return {
       ...rope,
-      points: rope.points.map((p, i): Point => (keep.includes(i) ? p : [t.at[0] + (p[0] - t.at[0]) * t.scale[0], t.at[1] + (p[1] - t.at[1]) * t.scale[1]])),
+      ...(d?.start && t.loop !== undefined ? { double: { ...d, start: { ...d.start, gap: t.loop } } } : {}),
+      points: t.pose?.[r] ?? rope.points.map((p, i): Point => (keep.includes(i) ? p : [ax + (p[0] - ax) * sx, ay + (p[1] - ay) * sy])),
     };
   });
 }
@@ -303,6 +337,9 @@ export function tighten(ropes: readonly Rope[], t: Tight): Rope[] {
 export function between(from: readonly Rope[], to: readonly Rope[], f: number): Rope[] {
   return from.map((rope, r) => ({
     ...rope,
+    ...(rope.double?.start && to[r].double?.start
+      ? { double: { ...rope.double, start: { ...rope.double.start, gap: rope.double.start.gap + (to[r].double!.start!.gap - rope.double.start.gap) * f } } }
+      : {}),
     points: rope.points.map((p, i): Point => [p[0] + (to[r].points[i][0] - p[0]) * f, p[1] + (to[r].points[i][1] - p[1]) * f]),
   }));
 }

@@ -83,6 +83,22 @@ describe('ropeSvg', () => {
     // The fold reaches out ahead of the end.
     expect(svg).toContain('110.00 50.00');
   });
+
+  it('can stack one strand of a doubled rope differently, such as a loop around a hook', () => {
+    // The rope's end is behind the prop, except strand a, which stays in front.
+    const rope: Rope = { ...LINE, behind: [[1, 2]], double: { gap: 4, a: {} } };
+    const svg = ropeSvg([rope], { prop: '<rect id="hook"/>' });
+    const [before, after] = svg.split('<rect id="hook"/>');
+    expect(before).toContain('L100.00 48.00'); // strand b, behind
+    expect(after).toContain('L100.00 52.00'); // strand a, in front
+    expect(before).not.toContain('L74.05 52.00'); // none of strand a's middle
+  });
+
+  it('can start a doubled rope as an open loop, closed by a fold behind its start', () => {
+    const svg = ropeSvg([{ ...LINE, double: { gap: 4, start: { gap: 20, from: 1, to: 2 } } }]);
+    expect(svg).toContain('M0.00 40.00'); // strand a starts 10 above the line
+    expect(svg).toContain('L-10.00 50.00'); // the fold reaches back behind the start
+  });
 });
 
 describe('progressAt', () => {
@@ -130,6 +146,15 @@ describe('tighten and between', () => {
     const [k] = tighten([LOOP], { at: [50, 50], scale: [0.5, 0.5], keep: [[2]] });
     expect(k.points[2]).toEqual([70, 30]);
     expect(k.points[0]).toEqual([30, 50]);
+  });
+
+  it('can take a pose placed by hand, closing a starting loop', () => {
+    const rope: Rope = { ...LINE, double: { gap: 4, start: { gap: 20, from: 1, to: 2 } } };
+    const pose = [[0, 40], [50, 40], [100, 40]] as const;
+    const [t] = tighten([rope], { pose: [pose], loop: 8 });
+    expect(t.points).toEqual(pose);
+    expect(t.double?.start?.gap).toBe(8);
+    expect(between([rope], [t], 0.5)[0].double?.start?.gap).toBe(14);
   });
 
   it('goes part-way from one shape to another', () => {
