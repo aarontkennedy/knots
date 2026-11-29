@@ -134,11 +134,14 @@ describe('a knot page', () => {
     click('[data-next]');
     expect(count()).toBe('Step 4 of 4: pull tight');
     expect(caption()).toBe(k.tightText);
-    expect($<HTMLButtonElement>('[data-next]').disabled).toBe(true);
     click('[data-back]');
     expect(count()).toBe('Step 3 of 4');
     click('[data-again]');
     expect(count()).toBe('Step 3 of 4');
+    // Next on the last step goes back to the first.
+    click('[data-next]');
+    click('[data-next]');
+    expect(count()).toBe('Step 1 of 4');
   });
 
   it('plays straight through, and plays again from the start at the end', () => {
@@ -147,7 +150,7 @@ describe('a knot page', () => {
     click('[data-play]');
     expect(count()).toBe('Step 4 of 4: pull tight');
     expect(label('[data-play]')).toBe('Play again');
-    expect($<HTMLButtonElement>('[data-next]').disabled).toBe(true);
+    expect($<HTMLButtonElement>('[data-next]').disabled).toBe(false);
     click('[data-back]');
     expect(count()).toBe('Step 3 of 4');
     expect(label('[data-play]')).toBe('Play');

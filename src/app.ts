@@ -175,7 +175,8 @@ class KnotPage {
     root.innerHTML = knotHtml(knot, view);
     this.q('[data-back]').addEventListener('click', () => this.showStep(this.step - 1));
     this.q('[data-again]').addEventListener('click', () => this.showStep(this.step));
-    this.q('[data-next]').addEventListener('click', () => this.showStep(this.step + 1));
+    // Next on the last step goes back to the first.
+    this.q('[data-next]').addEventListener('click', () => this.showStep((this.step + 1) % this.steps));
     this.q('[data-play]').addEventListener('click', () => (this.playing ? this.pause() : this.play(this.t >= this.total ? 0 : this.t)));
     root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => this.setView(b.dataset.view as View)));
     this.setScene();
@@ -220,7 +221,6 @@ class KnotPage {
     this.q('[data-count]').textContent = step === this.steps - 1 ? `Step ${step + 1} of ${this.steps}: pull tight` : `Step ${step + 1} of ${this.steps}`;
     this.q('[data-caption]').textContent = this.caption(step);
     this.q<HTMLButtonElement>('[data-back]').disabled = step === 0;
-    this.q<HTMLButtonElement>('[data-next]').disabled = step === this.steps - 1;
   }
 
   /** Animates one step (on the last step in use, with the scene's last beat), then stops. */

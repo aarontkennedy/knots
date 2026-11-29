@@ -16,7 +16,8 @@ test('opens a knot from the list and steps through tying it', async ({ page }) =
   }
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.locator('[data-count]')).toHaveText('Step 5 of 5: pull tight');
-  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('[data-count]')).toHaveText('Step 1 of 5');
 
   await page.getByRole('link', { name: 'All knots' }).click();
   await expect(page.locator('.knot-card')).toHaveCount(19);

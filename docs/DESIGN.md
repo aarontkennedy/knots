@@ -46,7 +46,7 @@ board.
 
 The toggle at the top shows the knot alone (the default) or In use, the same steps in the
 knot's scene; the choice is remembered. Under it is one row of icon buttons, the same in
-both: Back, Again (show this step again) and Next animate one step and stop, and Play plays
+both: Back, Again (show this step again) and Next animate one step and stop (Next on the last step goes back to the first), and Play plays
 on from there to the end (it's Pause while playing, and plays again from the start at the
 end). The buttons are named by their aria-labels. With the phone set to reduce motion, each step shows finished without
 animating.
