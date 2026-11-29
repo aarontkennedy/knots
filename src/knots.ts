@@ -614,17 +614,17 @@ export const KNOTS: Knot[] = [
     uses: ['Braided line, which slips in other knots', 'Hooks and lures with an eye big enough for doubled line', 'A strong knot that\u2019s easy to tie right'],
     remember: 'Double the line, push the loop through the eye, tie a loose overhand knot, and pass the hook through the loop.',
     width: 2.4,
-    prop: { kind: 'hook', x: 50, y: 62, w: 4.5, h: 26 },
+    prop: { kind: 'hook', x: 50, y: 62, w: 6, h: 26 },
     ropes: [
       {
         // The overhand done, the loop hangs open to the right of the hook.
         points: [...PALOMAR, [72, 57], [75, 67], [77, 76], [78, 84], [78, 92]],
-        behind: [[4.6, 5.4], [18.5, 20.5]],
+        behind: [[4.52, 5.6], [18.5, 20.5]],
         under: [[11, 12], [15.1, 16]],
         // Passed over the hook, the loop comes across it: the upper side in front of the shank,
         // the lower one behind the shank and the point. The fold joining them is in the open,
         // left of the hook. (Hanging beside it, the loop is clear of the hook.)
-        double: { gap: 3.6, eye: 19, eyeGap: 10, a: { behind: [[4.6, 5.4]], under: [[11, 12], [15.1, 16]] } },
+        double: { gap: 3.6, eye: 19, eyeGap: 10, a: { behind: [[4.52, 5.6]], under: [[11, 12], [15.1, 16]] } },
       },
     ],
     steps: [
@@ -632,7 +632,17 @@ export const KNOTS: Knot[] = [
       { at: 21, text: 'Tie a loose overhand knot with the loop around the doubled line. Let the loop hang.' },
       { at: 21, text: 'Pass the loop over the hook, so the hook goes through it.', pose: [[...PALOMAR, [70, 56], [70, 66], [62, 74], [52, 77], [42, 78]]] },
     ],
-    tight: { at: [50, 60], scale: [0.6, 0.55], keep: [[0, 4, 5, 19, 20, 21]] },
+    // Squeezed toward the eye, except the ends, the loop around the shank, and the line
+    // through the eye, which leaves the shank below the eye before it turns up into the knot.
+    tight: {
+      pose: [
+        [
+          [44, 2], [46.4, 38], [47, 47.9], [47, 52], [49.5, 58], [51, 69], [54.5, 73.5], [57.2, 64.4], [56.6, 57.8], [54.8, 51.2],
+          [52.4, 44.6], [48.8, 41.3], [44, 39.65], [40.4, 42.4], [41.6, 46.8], [51.2, 50.1], [58.4, 52.3], [62, 57.8], [62, 63.3], [62, 74],
+          [52, 77], [42, 78],
+        ],
+      ],
+    },
     tightText: 'Wet it and pull both ends so the loop snugs up around the eye. Trim the end.',
   },
   {
