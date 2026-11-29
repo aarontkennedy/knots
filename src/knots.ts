@@ -51,6 +51,8 @@ export interface Knot {
   /** One line: what it does. */
   summary: string;
   uses: string[];
+  /** Jobs it looks right for but shouldn't be used for, when there are any. */
+  notFor?: string[];
   /** A way to remember how to tie it. */
   remember: string;
   ropes: Rope[];
@@ -127,7 +129,8 @@ export const KNOTS: Knot[] = [
     name: 'Square knot',
     summary: 'Ties two ends together snugly around something, like a bundle or a bandage.',
     uses: ['Tying up a bundle, a bag or a sail', 'Finishing a bandage or sling', 'Tying shoelaces (the bow is a square knot with loops)'],
-    remember: 'Right over left and under, then left over right and under. Each end should come out beside its own rope; if not, it’s a granny knot and will slip. Not for joining two ropes that will take a load.',
+    notFor: ['Joining two ropes that will take a load'],
+    remember: 'Right over left and under, then left over right and under. Each end should come out beside its own rope; if not, it’s a granny knot and will slip.',
     ropes: [
       { points: [[4, 36], [30, 36], [50, 36], [62, 38], [68, 50], [62, 62], [50, 64], [30, 64], [4, 64]] },
       {

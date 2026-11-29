@@ -149,6 +149,7 @@ function knotHtml(k: Knot, view: View): string {
   <p class="step-count" data-count></p>
   <p class="caption" data-caption aria-live="polite"></p>
   <section><h2>What it’s for</h2><ul class="uses">${k.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></section>
+  ${k.notFor ? `<section><h2>Not for</h2><ul class="uses not-for">${k.notFor.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></section>` : ''}
   <section><h2>Remember it</h2><p class="remember">${esc(k.remember)}</p></section>
 </main>`;
 }

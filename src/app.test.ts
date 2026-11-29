@@ -108,6 +108,13 @@ describe('a knot page', () => {
     expect(document.title).toBe('Bowline - Knots');
     expect(root().querySelectorAll('.uses li')).toHaveLength(k.uses.length);
     expect($('.remember').textContent).toBe(k.remember);
+    expect($('.not-for')).toBeNull();
+  });
+
+  it('says what a knot is not for, when it has that', () => {
+    open('square');
+    expect([...root().querySelectorAll('.not-for li')].map((li) => li.textContent)).toEqual(['Joining two ropes that will take a load']);
+    expect([...root().querySelectorAll('section h2')].map((h) => h.textContent)).toEqual(['What it’s for', 'Not for', 'Remember it']);
     expect($('.back').getAttribute('href')).toBe('#/');
   });
 
