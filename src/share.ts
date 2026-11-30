@@ -1,7 +1,9 @@
 // Sharing the app: the phone's share sheet (texts, email, anything else), or plain text
 // and email links where there's no share sheet. Nothing is sent by the app itself.
 
-export const SHARE_TITLE = 'Knots';
+/** The app's name. */
+export const APP = 'Knots & Compass';
+export const SHARE_TITLE = APP;
 export const SHARE_TEXT = 'Useful knots and compass skills, on your phone. No ads or accounts, and it works offline.';
 const EMAIL_SUBJECT = 'A knots app for your phone';
 

@@ -14,7 +14,7 @@ const html = `
   an internet connection, so it’s there at the campsite or on the water.</p>
 
   <h2>Add it to your phone</h2>
-  <p>Add Knots to your home screen and it opens full screen like any other app, without
+  <p>Add Knots &amp; Compass to your home screen and it opens full screen like any other app, without
   the browser’s address bar.</p>
 
   <h3>iPhone or iPad</h3>
@@ -35,10 +35,10 @@ const html = `
   </ol>
   <p>In Samsung Internet, tap the menu button (three lines), then <b>Add page to</b> and
   <b>Home screen</b>.</p>
-  <p>From then on, open Knots from its icon on your home screen. Open it once while
+  <p>From then on, open Knots &amp; Compass from its icon on your home screen. Open it once while
   you’re online, and after that it works anywhere.</p>
-  <p>To send Knots to someone else, tap the <b>Share</b> button at the top of the list of
-  knots: three dots joined by lines. You can send it by text or email.</p>
+  <p>To send Knots &amp; Compass to someone else, tap the <b>Share</b> button at the top of either
+  list: three dots joined by lines. You can send it by text or email.</p>
 
   <h2>Use it safely</h2>
   <p>This app is for learning everyday knots. Practice a knot before you rely on it,
@@ -52,7 +52,7 @@ const html = `
 
   <h2>Feedback</h2>
   <p>Found a mistake, or have a knot you’d like to see? Send an email.</p>
-  <p><a class="btn" href="mailto:${FEEDBACK_EMAIL}?subject=Knots%20feedback">Email feedback</a></p>
+  <p><a class="btn" href="mailto:${FEEDBACK_EMAIL}?subject=Knots%20%26%20Compass%20feedback">Email feedback</a></p>
   <p>Or write to <b>${FEEDBACK_EMAIL}</b>.</p>
 
   <h2>Privacy</h2>

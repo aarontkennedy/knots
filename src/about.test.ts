@@ -22,7 +22,7 @@ describe('the About page', () => {
     const headings = [...main.querySelectorAll('h2')].map((h) => h.textContent);
     expect(headings).toEqual(['Add it to your phone', 'Use it safely', 'Feedback', 'Privacy', 'Copyright', 'Third-party software']);
     expect(main.textContent).toContain(`© 2026 ${OWNER}`);
-    expect(main.querySelector<HTMLAnchorElement>('a.btn')!.href).toBe(`mailto:${FEEDBACK_EMAIL}?subject=Knots%20feedback`);
+    expect(main.querySelector<HTMLAnchorElement>('a.btn')!.href).toBe(`mailto:${FEEDBACK_EMAIL}?subject=Knots%20%26%20Compass%20feedback`);
   });
 
   it('loads the license notices once, when opened', async () => {

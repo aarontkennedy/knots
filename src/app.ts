@@ -10,6 +10,7 @@ import { mountAbout } from './about';
 import { BACK_ICON, COMPASS_TAB_ICON, GEAR_ICON, INFO_ICON, KNOT_TAB_ICON, NEXT_ICON, PAUSE_ICON, PLAY_ICON, PREV_ICON, REPLAY_ICON, SHARE_ICON } from './icons';
 import { CHEVRON, esc } from './html';
 import { SKILLS } from './compass';
+import { APP } from './share';
 import { compassListHtml, SkillPage } from './compassPage';
 import { openShareSheet, shareLinks } from './share';
 import { getAppearance, setAppearance, type Appearance } from './theme';
@@ -306,26 +307,26 @@ export function startApp(root: HTMLElement): () => void {
     const skill = SKILLS.find((s) => s.id === skillId);
     if (knot) {
       tab = 'knots';
-      document.title = `${knot.name} - Knots`;
+      document.title = `${knot.name} - ${APP}`;
       page = new KnotPage(root, knot, getView());
     } else if (skill) {
       tab = 'compass';
-      document.title = `${skill.name} - Knots`;
+      document.title = `${skill.name} - ${APP}`;
       page = new SkillPage(root, skill);
     } else if (location.hash === '#/compass') {
       tab = 'compass';
-      document.title = 'Compass - Knots';
+      document.title = `Compass - ${APP}`;
       root.innerHTML = compassHtml();
       setUpShare(root);
     } else if (location.hash === '#/about') {
-      document.title = 'About - Knots';
+      document.title = `About - ${APP}`;
       showAbout(root);
     } else if (location.hash === '#/settings') {
-      document.title = 'Settings - Knots';
+      document.title = `Settings - ${APP}`;
       showSettings(root);
     } else {
       tab = 'knots';
-      document.title = 'Knots';
+      document.title = APP;
       root.innerHTML = homeHtml();
       setUpShare(root);
       setUpFilter(root);

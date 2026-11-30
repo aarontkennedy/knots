@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Knots',
-        short_name: 'Knots',
+        name: 'Knots & Compass',
+        short_name: 'Knots & Compass',
         description: 'Useful knots and compass skills: what they’re for, how to remember them, and how to do them. Works offline.',
         theme_color: '#0e1312',
         background_color: '#0e1312',

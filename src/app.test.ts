@@ -33,7 +33,7 @@ describe('the list', () => {
     expect(cards[1].getAttribute('href')).toBe('#/k/bowline');
     expect(cards[1].textContent).toContain('Bowline');
     expect(cards[1].querySelector('svg')).not.toBeNull();
-    expect(document.title).toBe('Knots');
+    expect(document.title).toBe('Knots & Compass');
   });
 
   it('filters the knots by the job you need done, and keeps the filter', () => {
@@ -106,7 +106,7 @@ describe('a knot page', () => {
     open('bowline');
     const k = KNOTS[1];
     expect($('h1').textContent).toBe('Bowline');
-    expect(document.title).toBe('Bowline - Knots');
+    expect(document.title).toBe('Bowline - Knots & Compass');
     expect(root().querySelectorAll('.uses li')).toHaveLength(k.uses.length);
     expect($('.remember').textContent).toBe(k.remember);
     expect($('.not-for')).toBeNull();
@@ -204,7 +204,7 @@ describe('the tabs', () => {
     go('#/compass');
     expect(tabs()).toEqual([['Knots', '#/', null], ['Compass', '#/compass', 'page']]);
     expect($('h1').textContent).toBe('Compass');
-    expect(document.title).toBe('Compass - Knots');
+    expect(document.title).toBe('Compass - Knots & Compass');
     go('#/k/bowline');
     expect(root().querySelector('.tabbar')).toBeNull();
   });
@@ -237,7 +237,7 @@ describe('a compass skill', () => {
     go('#/c/take');
     const s = SKILLS.find((x) => x.id === 'take')!;
     expect($('h1').textContent).toBe('Take a bearing');
-    expect(document.title).toBe('Take a bearing - Knots');
+    expect(document.title).toBe('Take a bearing - Knots & Compass');
     expect($('.back').getAttribute('href')).toBe('#/compass');
     expect(root().querySelectorAll('.uses li')).toHaveLength(s.uses.length);
     expect($('.remember').textContent).toBe(s.remember);
@@ -279,7 +279,7 @@ describe('Settings and About', () => {
     stop = startApp(root());
     go('#/settings');
     expect($('h1').textContent).toBe('Settings');
-    expect(document.title).toBe('Settings - Knots');
+    expect(document.title).toBe('Settings - Knots & Compass');
     expect($('[data-appearance="auto"]').getAttribute('aria-pressed')).toBe('true');
     click('[data-appearance="dark"]');
     expect(document.documentElement.dataset.theme).toBe('dark');
@@ -294,7 +294,7 @@ describe('Settings and About', () => {
     stop = startApp(root());
     go('#/about');
     expect($('h1').textContent).toBe('About');
-    expect(document.title).toBe('About - Knots');
+    expect(document.title).toBe('About - Knots & Compass');
     expect($('.about').textContent).toContain('Add it to your phone');
   });
 });
